@@ -1,0 +1,1546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>San Isidro College — Advanced Networking Project (Bryan C. Flores)</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --fg: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #26334a;
+      --accent: #38bdf8;
+    }
+    @media (prefers-color-scheme: light) {
+      :root:not([data-theme="dark"]) {
+        --bg: #f8fafc;
+        --card: #ffffff;
+        --fg: #0f172a;
+        --muted: #64748b;
+        --border: #cbd5e1;
+        --accent: #0284c7;
+      }
+    }
+    html[data-theme="dark"] {
+      --bg: #0b1120;
+      --card: #111827;
+      --fg: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #26334a;
+      --accent: #38bdf8;
+      color-scheme: dark;
+    }
+    html[data-theme="light"] {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --fg: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --accent: #0284c7;
+      color-scheme: light;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; height: 100%; width: 100%; overflow: hidden;
+      background: var(--bg); color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      font-size: 12px;
+      user-select: none; -webkit-user-select: none;
+      display: flex; flex-direction: column;
+    }
+    header {
+      flex: 0 0 auto;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; padding: 8px 12px;
+      border-bottom: 1px solid var(--border); background: var(--card); z-index: 20;
+    }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .dot { width: 10px; height: 10px; border-radius: 999px; background: #10b981; flex: 0 0 auto; }
+    .title { font-weight: 600; font-size: 13px; letter-spacing: -0.01em; }
+    .muted { color: var(--muted); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    input[type="text"], select, .pill {
+      padding: 5px 8px; border-radius: 6px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--fg);
+      font-size: 12px; outline: none;
+    }
+    input[type="text"] { width: 210px; }
+    input[type="text"]:focus { border-color: var(--accent); }
+    .pill { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+    .zoom-group {
+      display: inline-flex; align-items: center;
+      border: 1px solid var(--border); border-radius: 6px; background: var(--bg); overflow: hidden;
+    }
+    .zoom-group button {
+      background: transparent; border: none; color: var(--fg);
+      padding: 5px 8px; cursor: pointer; font-size: 12px;
+    }
+    .zoom-group button:hover { background: var(--card); }
+    .zoom-group span { padding: 0 8px; min-width: 48px; text-align: center; border-left: 1px solid var(--border); border-right: 1px solid var(--border); }
+    .zoom-group .fit { border-left: 1px solid var(--border); font-weight: 600; }
+    #stageWrap { position: relative; flex: 1 1 auto; min-height: 0; width: 100%; overflow: hidden; }
+    canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+    .bottom-dock {
+      position: absolute; left: 12px; bottom: 12px; right: 12px;
+      display: flex; flex-direction: column; align-items: flex-start; gap: 6px; pointer-events: none;
+    }
+    .filter-bar {
+      pointer-events: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 5px;
+      padding: 5px 8px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--card); opacity: 0.95; box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+      max-width: 100%;
+    }
+    .fg-btn {
+      display: inline-flex; align-items: center; gap: 4px; padding: 3px 7px; border-radius: 6px;
+      border: 1px solid transparent; background: transparent; color: var(--muted);
+      cursor: pointer; font-size: 11.5px;
+    }
+    .fg-btn:hover { border-color: var(--border); background: var(--bg); color: var(--fg); }
+    .fg-btn.active { border-color: var(--accent); background: rgba(56,189,248,0.16); color: var(--fg); font-weight: 600; }
+    .fg-btn img { width: 16px; height: 16px; object-fit: contain; }
+    .legend {
+      pointer-events: auto; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 10px;
+      padding: 5px 10px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--card); opacity: 0.94;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+    }
+    .swatch { display: inline-flex; align-items: center; gap: 5px; }
+    .line-s { width: 14px; height: 2px; background: #38bdf8; display: inline-block; }
+    .line-c { width: 14px; border-top: 2px dashed #f59e0b; display: inline-block; }
+    .line-w { width: 14px; border-top: 2px dotted #10b981; display: inline-block; }
+    #focusPill {
+      position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 15;
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 12px; border-radius: 999px;
+      border: 1px solid rgba(56,189,248,0.5); background: var(--card); opacity: 0.96;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.28); font-size: 12px;
+    }
+    #focusPill img { width: 16px; height: 16px; object-fit: contain; flex: 0 0 auto; }
+    #focusPillReset {
+      margin-left: 2px; padding: 2px 8px; border-radius: 999px; border: none;
+      background: rgba(56,189,248,0.16); color: var(--accent);
+      font-weight: 600; font-size: 11px; cursor: pointer;
+    }
+    #focusPillReset:hover { background: rgba(56,189,248,0.28); }
+    #inspector {
+      position: absolute; top: 12px; right: 12px; width: 292px; max-height: calc(100% - 92px);
+      display: flex; flex-direction: column;
+      border-radius: 12px; border: 1px solid var(--border); background: var(--card);
+      box-shadow: 0 12px 32px rgba(0,0,0,0.3); overflow: hidden; z-index: 15;
+    }
+    #inspector.hidden, .hidden { display: none !important; }
+    .insp-hd { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    .insp-name { font-size: 14px; font-weight: 600; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .insp-ips { padding: 8px 12px; border-bottom: 1px solid var(--border); background: rgba(148,163,184,0.06); }
+    .insp-sub { padding: 6px 12px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; color: var(--muted); font-weight: 500; }
+    #inspConns { overflow-y: auto; flex: 1 1 auto; }
+    .conn-btn {
+      width: 100%; text-align: left; background: transparent; border: none; border-bottom: 1px solid var(--border);
+      color: var(--fg); padding: 7px 12px; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .conn-btn:hover { background: rgba(148,163,184,0.1); }
+    .badge { padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: 600; }
+    .b-copper { background: rgba(56,189,248,0.15); color: #38bdf8; }
+    .b-cross  { background: rgba(245,158,11,0.15); color: #f59e0b; }
+    .b-wifi   { background: rgba(16,185,129,0.15); color: #10b981; }
+    .b-pin    { background: rgba(56,189,248,0.18); color: #38bdf8; }
+    .close-btn { background: transparent; border: none; color: var(--muted); cursor: pointer; padding: 2px 6px; border-radius: 4px; }
+    .close-btn:hover { background: rgba(148,163,184,0.15); color: var(--fg); }
+    #searchDrop {
+      position: absolute; top: 8px; right: 12px; width: 290px; max-height: 290px; overflow-y: auto;
+      border-radius: 10px; border: 1px solid var(--border); background: var(--card);
+      box-shadow: 0 10px 28px rgba(0,0,0,0.3); z-index: 25;
+    }
+    .search-wrap { position: relative; }
+    #clearSearch { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); background: transparent; border: none; color: var(--muted); cursor: pointer; }
+    nav#navMenuBar {
+      flex: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; padding: 6px 12px; border-bottom: 1px solid var(--border); background: var(--bg); z-index: 20;
+    }
+    .nav-tabs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+    .nav-tab {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 6px;
+      border: 1px solid transparent; background: transparent; color: var(--muted);
+      cursor: pointer; font-size: 12px; font-weight: 500;
+    }
+    .nav-tab:hover { color: var(--fg); background: var(--card); }
+    .nav-tab.active { border-color: var(--accent); background: rgba(56,189,248,0.16); color: var(--fg); font-weight: 600; }
+    .nav-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 11px; }
+    .stat-pill { padding: 2px 7px; border-radius: 5px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    #vlanBanner {
+      position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 15;
+      display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px;
+      border: 1px solid rgba(16,185,129,0.5); background: var(--card); box-shadow: 0 6px 20px rgba(0,0,0,0.28);
+    }
+    #vlanBannerClear {
+      padding: 2px 8px; border-radius: 999px; border: none; background: rgba(16,185,129,0.18);
+      color: #10b981; font-weight: 600; font-size: 11px; cursor: pointer;
+    }
+    #infoDrawer {
+      position: absolute; top: 12px; left: 12px; bottom: 96px; width: 520px; max-width: calc(100% - 24px);
+      display: flex; flex-direction: column; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--card); box-shadow: 0 16px 40px rgba(0,0,0,0.38); overflow: hidden; z-index: 22;
+    }
+    .dr-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--border); background: rgba(148,163,184,0.06); }
+    .dr-ctrl { padding: 8px 12px; border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .dr-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .dr-card { padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: rgba(148,163,184,0.05); }
+    .dr-card.clickable { cursor: pointer; }
+    .dr-card.clickable:hover { border-color: var(--accent); }
+    .dr-card.selected { border-color: #10b981; background: rgba(16,185,129,0.10); }
+    .sf-btn { padding: 3px 8px; border-radius: 5px; border: 1px solid var(--border); background: transparent; color: var(--muted); font-size: 11px; cursor: pointer; }
+    .sf-btn.active { border-color: var(--accent); background: rgba(56,189,248,0.16); color: var(--fg); font-weight: 600; }
+    .mini-btn { padding: 2px 7px; border-radius: 5px; border: 1px solid var(--border); background: var(--card); color: var(--fg); font-size: 11px; cursor: pointer; }
+    .mini-btn:hover { border-color: var(--accent); }
+    .dr-list { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+    .dr-row { width: 100%; text-align: left; background: transparent; border: none; border-bottom: 1px solid var(--border); color: var(--fg); padding: 7px 10px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .dr-row:last-child { border-bottom: none; }
+    .dr-row:hover { background: rgba(148,163,184,0.10); }
+    .acl-box { padding: 7px 9px; border-radius: 6px; background: var(--bg); border: 1px solid var(--border); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="row">
+      <span class="dot"></span>
+      <span class="title">San Isidro College — Advanced Networking Project</span>
+      <span class="muted" style="font-size:11.5px">by <strong>Bryan C. Flores</strong> · Instructor: <strong>Ruben Alce, MAED ICT</strong></span>
+      <span class="muted mono">148 devices · 194 links</span>
+    </div>
+    <div class="row">
+      <div class="search-wrap">
+        <input id="searchInput" type="text" placeholder="Search device, IP, VLAN, zone…" />
+        <button id="clearSearch" class="hidden" title="Clear">×</button>
+      </div>
+      <select id="cableMode">
+        <option value="dim" selected>Cables: Dim idle</option>
+        <option value="all">Cables: Full</option>
+        <option value="hover">Cables: Hover only</option>
+      </select>
+      <label class="pill"><input id="toggleZones" type="checkbox" checked />Zones</label>
+      <label class="pill" title="When ON, released devices smoothly spring back to their Packet Tracer positions"><input id="toggleSpring" type="checkbox" checked />Spring back</label>
+      <button id="btnTheme" class="pill" style="font-weight:600" title="Toggle Dark / Light mode"><span id="themeIcon">🌙</span><span id="themeLabel">Dark</span></button>
+      <div class="zoom-group">
+        <button id="btnZoomOut" title="Zoom out">−</button>
+        <span id="zoomLabel" class="mono">100%</span>
+        <button id="btnZoomIn" title="Zoom in">+</button>
+        <button id="btnFit" class="fit" title="Fit canvas (0)">Fit</button>
+      </div>
+    </div>
+  </header>
+
+  <nav id="navMenuBar">
+    <div id="navTabs" class="nav-tabs">
+      <button data-nav="canvas" class="nav-tab active">Canvas</button>
+      <button data-nav="vlans" class="nav-tab">VLANs &amp; Subnets <span class="mono" style="font-size:10px;opacity:0.75">43</span></button>
+      <button data-nav="ips" class="nav-tab">IP Addressing <span class="mono" style="font-size:10px;opacity:0.75">170</span></button>
+      <button data-nav="routing" class="nav-tab">Routing &amp; WAN</button>
+      <button data-nav="security" class="nav-tab">Security &amp; ACLs</button>
+      <button data-nav="services" class="nav-tab">Services &amp; Wi-Fi</button>
+    </div>
+    <div class="nav-stats">
+      <span class="stat-pill" style="background:rgba(16,185,129,0.14);color:#10b981">OSPF Area 0 · 30 FULL</span>
+      <span class="stat-pill" style="background:rgba(56,189,248,0.14);color:#38bdf8">Rapid-PVST+</span>
+      <span class="stat-pill" style="background:rgba(245,158,11,0.14);color:#f59e0b">17 DHCP Pools</span>
+      <span class="stat-pill" style="background:rgba(99,102,241,0.15);color:#818cf8">HSRP · NAT/PAT</span>
+    </div>
+  </nav>
+
+  <div id="stageWrap">
+    <canvas id="netCanvas"></canvas>
+
+    <div id="vlanBanner" class="hidden">
+      <span class="dot"></span>
+      <strong id="vlanBannerText"></strong>
+      <button id="vlanBannerClear">Clear</button>
+    </div>
+
+    <aside id="infoDrawer" class="hidden">
+      <div class="dr-hd">
+        <div style="min-width:0">
+          <div id="drawerTitle" style="font-weight:700;font-size:13.5px"></div>
+          <div id="drawerSub" class="muted" style="font-size:11px;margin-top:2px"></div>
+        </div>
+        <button id="drawerClose" class="close-btn" title="Close (Esc)">✕</button>
+      </div>
+      <div id="drawerControls" class="dr-ctrl hidden"></div>
+      <div id="drawerBody" class="dr-body"></div>
+    </aside>
+
+    <div id="focusPill" class="hidden">
+      <img id="focusPillIcon" alt="" />
+      <strong id="focusPillName"></strong>
+      <span class="muted">· Click outside or Esc to spring back</span>
+      <button id="focusPillReset">Spring back</button>
+    </div>
+
+    <div class="bottom-dock">
+      <div id="deviceFilterBar" class="filter-bar"></div>
+      <div class="legend">
+        <span class="swatch"><span class="line-s"></span>Straight</span>
+        <span class="swatch"><span class="line-c"></span>Cross</span>
+        <span class="swatch"><span class="line-w"></span>Wireless</span>
+        <span class="muted">| Hover 0.5s: inspect · Click device: gather &amp; focus · Click outside: spring back · Drag: pull &amp; release</span>
+      </div>
+    </div>
+
+    <aside id="inspector" class="hidden">
+      <div class="insp-hd">
+        <div style="display:flex;align-items:center;gap:8px;min-width:0">
+          <img id="inspIcon" style="width:32px;height:32px;object-fit:contain;flex:0 0 auto" alt="" />
+          <div style="min-width:0">
+            <h2 id="inspName" class="insp-name"></h2>
+            <div id="inspMeta" class="muted" style="margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:4px;flex:0 0 auto">
+          <span id="inspPinBadge" class="badge b-pin hidden">Focused</span>
+          <button id="inspClose" class="close-btn" title="Spring back (Esc)">✕</button>
+        </div>
+      </div>
+      <div id="inspIps" class="insp-ips mono hidden"></div>
+      <div class="insp-sub">
+        <span id="inspConnTitle">Connected to (0)</span>
+        <span style="font-size:11px">Click neighbor to jump</span>
+      </div>
+      <div id="inspConns"></div>
+    </aside>
+
+    <div id="searchDrop" class="hidden"></div>
+  </div>
+
+<script>
+const NET_INFO = {"vlans":[{"vid":10,"name":"EXECUTIVE-ADMINISTRATION","subnet":"10.10.10.0/27","gw":"10.10.10.1","pair":"DSW-ADMIN","svis":["10.10.10.2","10.10.10.3"],"acl":"","dhcp":true,"hosts":30},{"vid":20,"name":"REGISTRAR","subnet":"10.10.20.0/26","gw":"10.10.20.1","pair":"DSW-SVC","svis":["10.10.20.2","10.10.20.3"],"acl":"","dhcp":false,"hosts":62},{"vid":30,"name":"FINANCE","subnet":"10.10.30.0/26","gw":"10.10.30.1","pair":"DSW-ADMIN","svis":["10.10.30.2","10.10.30.3"],"acl":"","dhcp":true,"hosts":62},{"vid":40,"name":"HR","subnet":"10.10.40.0/27","gw":"10.10.40.1","pair":"DSW-ADMIN","svis":["10.10.40.2","10.10.40.3"],"acl":"","dhcp":true,"hosts":30},{"vid":50,"name":"STUDENT-SERVICES","subnet":"10.10.50.0/26","gw":"10.10.50.1","pair":"DSW-SVC","svis":["10.10.50.2","10.10.50.3"],"acl":"","dhcp":false,"hosts":62},{"vid":60,"name":"IT","subnet":"10.10.60.0/26","gw":"10.10.60.1","pair":"DSW-COL","svis":["10.10.60.2","10.10.60.3"],"acl":"","dhcp":false,"hosts":62},{"vid":70,"name":"ACCOUNTANCY","subnet":"10.10.70.0/26","gw":"10.10.70.1","pair":"DSW-COL","svis":["10.10.70.2","10.10.70.3"],"acl":"","dhcp":true,"hosts":62},{"vid":80,"name":"BUSINESS-AND-MANAGEMENT","subnet":"10.10.80.0/25","gw":"10.10.80.1","pair":"DSW-COL","svis":["10.10.80.2","10.10.80.3"],"acl":"","dhcp":false,"hosts":126},{"vid":90,"name":"EDUCATION","subnet":"10.10.90.0/25","gw":"10.10.90.1","pair":"DSW-COL","svis":["10.10.90.2","10.10.90.3"],"acl":"","dhcp":false,"hosts":126},{"vid":100,"name":"ENGINEERING","subnet":"10.10.100.0/26","gw":"10.10.100.1","pair":"DSW-COL","svis":["10.10.100.2","10.10.100.3"],"acl":"","dhcp":false,"hosts":62},{"vid":110,"name":"HEALTH-SCIENCES-NURSING","subnet":"10.10.110.0/25","gw":"10.10.110.1","pair":"DSW-COL","svis":["10.10.110.2","10.10.110.3"],"acl":"","dhcp":true,"hosts":126},{"vid":115,"name":"SPEECH-LABORATORY","subnet":"10.10.115.0/27","gw":"10.10.115.1","pair":"DSW-ADMIN","svis":["10.10.115.2","10.10.115.3"],"acl":"","dhcp":true,"hosts":30},{"vid":120,"name":"ARTS-AND-SCIENCES","subnet":"10.10.120.0/25","gw":"10.10.120.1","pair":"DSW-COL","svis":["10.10.120.2","10.10.120.3"],"acl":"","dhcp":false,"hosts":126},{"vid":125,"name":"CONFERENCE-ROOM","subnet":"10.10.125.0/27","gw":"10.10.125.1","pair":"DSW-ADMIN","svis":["10.10.125.2","10.10.125.3"],"acl":"","dhcp":false,"hosts":30},{"vid":130,"name":"GRADE-SCHOOL-STAFF","subnet":"10.10.130.0/25","gw":"10.10.130.1","pair":"DSW-ADMIN","svis":["10.10.130.2","10.10.130.3"],"acl":"","dhcp":true,"hosts":126},{"vid":140,"name":"JHS-STAFF","subnet":"10.10.140.0/25","gw":"10.10.140.1","pair":"DSW-SVC","svis":["10.10.140.2","10.10.140.3"],"acl":"","dhcp":false,"hosts":126},{"vid":150,"name":"SHS-STAFF","subnet":"10.10.150.0/25","gw":"10.10.150.1","pair":"DSW-SVC","svis":["10.10.150.2","10.10.150.3"],"acl":"","dhcp":false,"hosts":126},{"vid":155,"name":"NSTP","subnet":"10.10.155.0/27","gw":"10.10.155.1","pair":"DSW-SVC","svis":["10.10.155.2","10.10.155.3"],"acl":"","dhcp":false,"hosts":30},{"vid":170,"name":"SHARED-FACULTY","subnet":"10.10.170.0/25","gw":"10.10.170.1","pair":"DSW-COL","svis":["10.10.170.2","10.10.170.3"],"acl":"","dhcp":false,"hosts":126},{"vid":200,"name":"LIBRARY-STAFF","subnet":"10.10.200.0/27","gw":"10.10.200.1","pair":"DSW-SVC","svis":["10.10.200.2","10.10.200.3"],"acl":"","dhcp":false,"hosts":30},{"vid":210,"name":"CCTV","subnet":"10.10.210.0/25","gw":"10.10.210.1","pair":"DSW-SVC","svis":["10.10.210.2","10.10.210.3"],"acl":"","dhcp":true,"hosts":126},{"vid":220,"name":"VOIP","subnet":"10.10.220.0/25","gw":"10.10.220.1","pair":"DSW-SVC","svis":["10.10.220.2","10.10.220.3"],"acl":"","dhcp":false,"hosts":126},{"vid":230,"name":"SERVERS","subnet":"10.10.230.0/26","gw":"10.10.230.1","pair":"DSW-SVC","svis":["10.10.230.2","10.10.230.3"],"acl":"","dhcp":false,"hosts":62},{"vid":240,"name":"NETWORK-MANAGEMENT","subnet":"10.10.240.0/25","gw":"10.10.240.1","pair":"DSW-SVC","svis":["10.10.240.2","10.10.240.3"],"acl":"","dhcp":false,"hosts":126},{"vid":245,"name":"AP-MANAGEMENT","subnet":"10.10.245.0/25","gw":"10.10.245.1","pair":"DSW-SVC","svis":["10.10.245.2","10.10.245.3"],"acl":"","dhcp":true,"hosts":126},{"vid":250,"name":"CLINIC","subnet":"10.10.250.0/27","gw":"10.10.250.1","pair":"DSW-ADMIN","svis":["10.10.250.2","10.10.250.3"],"acl":"","dhcp":false,"hosts":30},{"vid":260,"name":"SMART-TVS-AND-CASTING-DEVICE","subnet":"10.30.0.0/24","gw":"10.30.0.1","pair":"DSW-SVC","svis":["10.30.0.2","10.30.0.3"],"acl":"","dhcp":true,"hosts":254},{"vid":261,"name":"COMPUTER-LABORATORIES","subnet":"10.30.2.0/23","gw":"10.30.2.1","pair":"DSW-COL","svis":["10.30.2.2","10.30.2.3"],"acl":"","dhcp":true,"hosts":510},{"vid":262,"name":"SPECIALIZED-LABORATORY-EQUIP","subnet":"10.30.1.0/25","gw":"10.30.1.1","pair":"DSW-COL","svis":["10.30.1.2","10.30.1.3"],"acl":"","dhcp":true,"hosts":126},{"vid":263,"name":"LIBRARY-COMPUTERS","subnet":"10.30.1.128/26","gw":"10.30.1.129","pair":"DSW-SVC","svis":["10.30.1.130","10.30.1.131"],"acl":"","dhcp":false,"hosts":62},{"vid":264,"name":"DIGITAL-SIGNAGE-AND-INTERACT","subnet":"10.30.1.192/27","gw":"10.30.1.193","pair":"DSW-SVC","svis":["10.30.1.194","10.30.1.195"],"acl":"","dhcp":false,"hosts":30},{"vid":265,"name":"SHARED-EDUCATIONAL-TABLETS","subnet":"10.30.1.224/27","gw":"10.30.1.225","pair":"DSW-SVC","svis":["10.30.1.226","10.30.1.227"],"acl":"","dhcp":false,"hosts":30},{"vid":270,"name":"SECURITY","subnet":"10.10.2.0/27","gw":"10.10.2.1","pair":"DSW-SVC","svis":["10.10.2.2","10.10.2.3"],"acl":"","dhcp":false,"hosts":30},{"vid":280,"name":"CHAPEL","subnet":"10.10.3.0/27","gw":"10.10.3.1","pair":"DSW-SVC","svis":["10.10.3.2","10.10.3.3"],"acl":"","dhcp":false,"hosts":30},{"vid":290,"name":"WLC-MANAGEMENT","subnet":"10.10.4.0/28","gw":"10.10.4.1","pair":"DSW-SVC","svis":["10.10.4.2","10.10.4.3"],"acl":"","dhcp":false,"hosts":14},{"vid":300,"name":"QUARANTINE","subnet":"10.10.5.0/26","gw":"10.10.5.1","pair":"DSW-SVC","svis":["10.10.5.2","10.10.5.3"],"acl":"","dhcp":false,"hosts":62},{"vid":310,"name":"COLLEGE-STUDENTS (WIFI)","subnet":"10.20.0.0/21","gw":"10.20.0.1","pair":"DSW-SVC","svis":["10.20.0.2","10.20.0.3"],"acl":"ACL-STUDENT-IN","dhcp":true,"hosts":2046},{"vid":320,"name":"SENIOR-HIGH-SCHOOL-STUDENTS","subnet":"10.20.8.0/22","gw":"10.20.8.1","pair":"DSW-SVC","svis":["10.20.8.2","10.20.8.3"],"acl":"ACL-STUDENT-IN","dhcp":false,"hosts":1022},{"vid":330,"name":"JUNIOR-HIGH-SCHOOL-STUDENTS","subnet":"10.20.12.0/22","gw":"10.20.12.1","pair":"DSW-SVC","svis":["10.20.12.2","10.20.12.3"],"acl":"ACL-STUDENT-IN","dhcp":false,"hosts":1022},{"vid":340,"name":"GRADE-SCHOOL-STUDENTS","subnet":"10.20.16.0/23","gw":"10.20.16.1","pair":"DSW-SVC","svis":["10.20.16.2","10.20.16.3"],"acl":"ACL-STUDENT-IN","dhcp":true,"hosts":510},{"vid":350,"name":"GUEST-WI-FI","subnet":"10.20.18.0/23","gw":"10.20.18.1","pair":"DSW-SVC","svis":["10.20.18.2","10.20.18.3"],"acl":"ACL-GUEST-IN","dhcp":true,"hosts":510},{"vid":998,"name":"UNUSED-PORTS","subnet":"L2 Only (No SVI)","gw":"\u2014","pair":"All Switches","svis":[],"acl":"Blackhole / Shutdown Unused Ports","dhcp":false,"hosts":0},{"vid":999,"name":"NATIVE-UNUSED","subnet":"L2 Only (No SVI)","gw":"\u2014","pair":"All Switches","svis":[],"acl":"Unused Trunk Native VLAN","dhcp":false,"hosts":0}],"ips":[{"dev":"B01-CORE-01","model":"3650-24PS","cat":"Core & WAN","port":"Gi1/0/1","ip":"10.255.0.1/30"},{"dev":"B01-CORE-01","model":"3650-24PS","cat":"Core & WAN","port":"Gi1/0/2","ip":"10.255.0.5/30"},{"dev":"B01-CORE-01","model":"3650-24PS","cat":"Core & WAN","port":"Gi1/0/3","ip":"10.255.0.13/30"},{"dev":"B01-CORE-01","model":"3650-24PS","cat":"Core & WAN","port":"Gi1/0/4","ip":"10.255.0.21/30"},{"dev":"B01-CORE-01","model":"3650-24PS","cat":"Core & WAN","port":"Gi1/0/5","ip":"10.255.0.29/30"},{"dev":"B01-CORE-01","model":"3650-24PS","cat":"Core & WAN","port":"Gi1/0/6","ip":"10.255.0.37/30"},{"dev":"B01-CORE-01","model":"3650-24PS","cat":"Core & WAN","port":"Gi1/0/7","ip":"10.255.0.45/30"},{"dev":"B01-CORE-01","model":"3650-24PS","cat":"Core & WAN","port":"Gi1/0/8","ip":"10.255.0.53/30"},{"dev":"B01-CORE-02","model":"3650-24PS","cat":"Core & WAN","port":"Gi1/0/1","ip":"10.255.0.2/30"},{"dev":"B01-CORE-02","model":"3650-24PS","cat":"Core & WAN","port":"Gi1/0/2","ip":"10.255.0.9/30"},{"dev":"B01-CORE-02","model":"3650-24PS","cat":"Core & WAN","port":"Gi1/0/3","ip":"10.255.0.17/30"},{"dev":"B01-CORE-02","model":"3650-24PS","cat":"Core & WAN","port":"Gi1/0/4","ip":"10.255.0.25/30"},{"dev":"B01-CORE-02","model":"3650-24PS","cat":"Core & WAN","port":"Gi1/0/5","ip":"10.255.0.33/30"},{"dev":"B01-CORE-02","model":"3650-24PS","cat":"Core & WAN","port":"Gi1/0/6","ip":"10.255.0.41/30"},{"dev":"B01-CORE-02","model":"3650-24PS","cat":"Core & WAN","port":"Gi1/0/7","ip":"10.255.0.49/30"},{"dev":"B01-CORE-02","model":"3650-24PS","cat":"Core & WAN","port":"Gi1/0/8","ip":"10.255.0.57/30"},{"dev":"B01-DSW-ADMIN-01","model":"3650-24PS","cat":"Distribution","port":"Gi1/0/1","ip":"10.255.0.6/30"},{"dev":"B01-DSW-ADMIN-01","model":"3650-24PS","cat":"Distribution","port":"Gi1/0/2","ip":"10.255.0.10/30"},{"dev":"B01-DSW-ADMIN-01","model":"3650-24PS","cat":"Distribution","port":"Vlan10","ip":"10.10.10.2/27"},{"dev":"B01-DSW-ADMIN-01","model":"3650-24PS","cat":"Distribution","port":"Vlan30","ip":"10.10.30.2/26"},{"dev":"B01-DSW-ADMIN-01","model":"3650-24PS","cat":"Distribution","port":"Vlan40","ip":"10.10.40.2/27"},{"dev":"B01-DSW-ADMIN-01","model":"3650-24PS","cat":"Distribution","port":"Vlan115","ip":"10.10.115.2/27"},{"dev":"B01-DSW-ADMIN-01","model":"3650-24PS","cat":"Distribution","port":"Vlan125","ip":"10.10.125.2/27"},{"dev":"B01-DSW-ADMIN-01","model":"3650-24PS","cat":"Distribution","port":"Vlan130","ip":"10.10.130.2/25"},{"dev":"B01-DSW-ADMIN-01","model":"3650-24PS","cat":"Distribution","port":"Vlan250","ip":"10.10.250.2/27"},{"dev":"B01-DSW-ADMIN-02","model":"3650-24PS","cat":"Distribution","port":"Gi1/0/1","ip":"10.255.0.14/30"},{"dev":"B01-DSW-ADMIN-02","model":"3650-24PS","cat":"Distribution","port":"Gi1/0/2","ip":"10.255.0.18/30"},{"dev":"B01-DSW-ADMIN-02","model":"3650-24PS","cat":"Distribution","port":"Vlan10","ip":"10.10.10.3/27"},{"dev":"B01-DSW-ADMIN-02","model":"3650-24PS","cat":"Distribution","port":"Vlan30","ip":"10.10.30.3/26"},{"dev":"B01-DSW-ADMIN-02","model":"3650-24PS","cat":"Distribution","port":"Vlan40","ip":"10.10.40.3/27"},{"dev":"B01-DSW-ADMIN-02","model":"3650-24PS","cat":"Distribution","port":"Vlan115","ip":"10.10.115.3/27"},{"dev":"B01-DSW-ADMIN-02","model":"3650-24PS","cat":"Distribution","port":"Vlan125","ip":"10.10.125.3/27"},{"dev":"B01-DSW-ADMIN-02","model":"3650-24PS","cat":"Distribution","port":"Vlan130","ip":"10.10.130.3/25"},{"dev":"B01-DSW-ADMIN-02","model":"3650-24PS","cat":"Distribution","port":"Vlan250","ip":"10.10.250.3/27"},{"dev":"B01-DSW-COL-01","model":"3650-24PS","cat":"Distribution","port":"Gi1/0/1","ip":"10.255.0.22/30"},{"dev":"B01-DSW-COL-01","model":"3650-24PS","cat":"Distribution","port":"Gi1/0/2","ip":"10.255.0.26/30"},{"dev":"B01-DSW-COL-01","model":"3650-24PS","cat":"Distribution","port":"Vlan60","ip":"10.10.60.2/26"},{"dev":"B01-DSW-COL-01","model":"3650-24PS","cat":"Distribution","port":"Vlan70","ip":"10.10.70.2/26"},{"dev":"B01-DSW-COL-01","model":"3650-24PS","cat":"Distribution","port":"Vlan80","ip":"10.10.80.2/25"},{"dev":"B01-DSW-COL-01","model":"3650-24PS","cat":"Distribution","port":"Vlan90","ip":"10.10.90.2/25"},{"dev":"B01-DSW-COL-01","model":"3650-24PS","cat":"Distribution","port":"Vlan100","ip":"10.10.100.2/26"},{"dev":"B01-DSW-COL-01","model":"3650-24PS","cat":"Distribution","port":"Vlan110","ip":"10.10.110.2/25"},{"dev":"B01-DSW-COL-01","model":"3650-24PS","cat":"Distribution","port":"Vlan120","ip":"10.10.120.2/25"},{"dev":"B01-DSW-COL-01","model":"3650-24PS","cat":"Distribution","port":"Vlan170","ip":"10.10.170.2/25"},{"dev":"B01-DSW-COL-01","model":"3650-24PS","cat":"Distribution","port":"Vlan261","ip":"10.30.2.2/23"},{"dev":"B01-DSW-COL-01","model":"3650-24PS","cat":"Distribution","port":"Vlan262","ip":"10.30.1.2/25"},{"dev":"B01-DSW-COL-02","model":"3650-24PS","cat":"Distribution","port":"Gi1/0/1","ip":"10.255.0.30/30"},{"dev":"B01-DSW-COL-02","model":"3650-24PS","cat":"Distribution","port":"Gi1/0/2","ip":"10.255.0.34/30"},{"dev":"B01-DSW-COL-02","model":"3650-24PS","cat":"Distribution","port":"Vlan60","ip":"10.10.60.3/26"},{"dev":"B01-DSW-COL-02","model":"3650-24PS","cat":"Distribution","port":"Vlan70","ip":"10.10.70.3/26"},{"dev":"B01-DSW-COL-02","model":"3650-24PS","cat":"Distribution","port":"Vlan80","ip":"10.10.80.3/25"},{"dev":"B01-DSW-COL-02","model":"3650-24PS","cat":"Distribution","port":"Vlan90","ip":"10.10.90.3/25"},{"dev":"B01-DSW-COL-02","model":"3650-24PS","cat":"Distribution","port":"Vlan100","ip":"10.10.100.3/26"},{"dev":"B01-DSW-COL-02","model":"3650-24PS","cat":"Distribution","port":"Vlan110","ip":"10.10.110.3/25"},{"dev":"B01-DSW-COL-02","model":"3650-24PS","cat":"Distribution","port":"Vlan120","ip":"10.10.120.3/25"},{"dev":"B01-DSW-COL-02","model":"3650-24PS","cat":"Distribution","port":"Vlan170","ip":"10.10.170.3/25"},{"dev":"B01-DSW-COL-02","model":"3650-24PS","cat":"Distribution","port":"Vlan261","ip":"10.30.2.3/23"},{"dev":"B01-DSW-COL-02","model":"3650-24PS","cat":"Distribution","port":"Vlan262","ip":"10.30.1.3/25"},{"dev":"B01-DSW-SVC-01","model":"3650-24PS","cat":"Distribution","port":"Gi1/0/1","ip":"10.255.0.38/30"},{"dev":"B01-DSW-SVC-01","model":"3650-24PS","cat":"Distribution","port":"Gi1/0/2","ip":"10.255.0.42/30"},{"dev":"B01-DSW-SVC-01","model":"3650-24PS","cat":"Distribution","port":"Vlan20","ip":"10.10.20.2/26"},{"dev":"B01-DSW-SVC-01","model":"3650-24PS","cat":"Distribution","port":"Vlan50","ip":"10.10.50.2/26"},{"dev":"B01-DSW-SVC-01","model":"3650-24PS","cat":"Distribution","port":"Vlan140","ip":"10.10.140.2/25"},{"dev":"B01-DSW-SVC-01","model":"3650-24PS","cat":"Distribution","port":"Vlan150","ip":"10.10.150.2/25"},{"dev":"B01-DSW-SVC-01","model":"3650-24PS","cat":"Distribution","port":"Vlan155","ip":"10.10.155.2/27"},{"dev":"B01-DSW-SVC-01","model":"3650-24PS","cat":"Distribution","port":"Vlan200","ip":"10.10.200.2/27"},{"dev":"B01-DSW-SVC-01","model":"3650-24PS","cat":"Distribution","port":"Vlan210","ip":"10.10.210.2/25"},{"dev":"B01-DSW-SVC-01","model":"3650-24PS","cat":"Distribution","port":"Vlan220","ip":"10.10.220.2/25"},{"dev":"B01-DSW-SVC-01","model":"3650-24PS","cat":"Distribution","port":"Vlan230","ip":"10.10.230.2/26"},{"dev":"B01-DSW-SVC-01","model":"3650-24PS","cat":"Distribution","port":"Vlan240","ip":"10.10.240.2/25"},{"dev":"B01-DSW-SVC-01","model":"3650-24PS","cat":"Distribution","port":"Vlan245","ip":"10.10.245.2/25"},{"dev":"B01-DSW-SVC-01","model":"3650-24PS","cat":"Distribution","port":"Vlan260","ip":"10.30.0.2/24"},{"dev":"B01-DSW-SVC-01","model":"3650-24PS","cat":"Distribution","port":"Vlan263","ip":"10.30.1.130/26"},{"dev":"B01-DSW-SVC-01","model":"3650-24PS","cat":"Distribution","port":"Vlan264","ip":"10.30.1.194/27"},{"dev":"B01-DSW-SVC-01","model":"3650-24PS","cat":"Distribution","port":"Vlan265","ip":"10.30.1.226/27"},{"dev":"B01-DSW-SVC-01","model":"3650-24PS","cat":"Distribution","port":"Vlan270","ip":"10.10.2.2/27"},{"dev":"B01-DSW-SVC-01","model":"3650-24PS","cat":"Distribution","port":"Vlan280","ip":"10.10.3.2/27"},{"dev":"B01-DSW-SVC-01","model":"3650-24PS","cat":"Distribution","port":"Vlan290","ip":"10.10.4.2/28"},{"dev":"B01-DSW-SVC-01","model":"3650-24PS","cat":"Distribution","port":"Vlan300","ip":"10.10.5.2/26"},{"dev":"B01-DSW-SVC-01","model":"3650-24PS","cat":"Distribution","port":"Vlan310","ip":"10.20.0.2/21"},{"dev":"B01-DSW-SVC-01","model":"3650-24PS","cat":"Distribution","port":"Vlan320","ip":"10.20.8.2/22"},{"dev":"B01-DSW-SVC-01","model":"3650-24PS","cat":"Distribution","port":"Vlan330","ip":"10.20.12.2/22"},{"dev":"B01-DSW-SVC-01","model":"3650-24PS","cat":"Distribution","port":"Vlan340","ip":"10.20.16.2/23"},{"dev":"B01-DSW-SVC-01","model":"3650-24PS","cat":"Distribution","port":"Vlan350","ip":"10.20.18.2/23"},{"dev":"B01-DSW-SVC-02","model":"3650-24PS","cat":"Distribution","port":"Gi1/0/1","ip":"10.255.0.46/30"},{"dev":"B01-DSW-SVC-02","model":"3650-24PS","cat":"Distribution","port":"Gi1/0/2","ip":"10.255.0.50/30"},{"dev":"B01-DSW-SVC-02","model":"3650-24PS","cat":"Distribution","port":"Vlan20","ip":"10.10.20.3/26"},{"dev":"B01-DSW-SVC-02","model":"3650-24PS","cat":"Distribution","port":"Vlan50","ip":"10.10.50.3/26"},{"dev":"B01-DSW-SVC-02","model":"3650-24PS","cat":"Distribution","port":"Vlan140","ip":"10.10.140.3/25"},{"dev":"B01-DSW-SVC-02","model":"3650-24PS","cat":"Distribution","port":"Vlan150","ip":"10.10.150.3/25"},{"dev":"B01-DSW-SVC-02","model":"3650-24PS","cat":"Distribution","port":"Vlan155","ip":"10.10.155.3/27"},{"dev":"B01-DSW-SVC-02","model":"3650-24PS","cat":"Distribution","port":"Vlan200","ip":"10.10.200.3/27"},{"dev":"B01-DSW-SVC-02","model":"3650-24PS","cat":"Distribution","port":"Vlan210","ip":"10.10.210.3/25"},{"dev":"B01-DSW-SVC-02","model":"3650-24PS","cat":"Distribution","port":"Vlan220","ip":"10.10.220.3/25"},{"dev":"B01-DSW-SVC-02","model":"3650-24PS","cat":"Distribution","port":"Vlan230","ip":"10.10.230.3/26"},{"dev":"B01-DSW-SVC-02","model":"3650-24PS","cat":"Distribution","port":"Vlan240","ip":"10.10.240.3/25"},{"dev":"B01-DSW-SVC-02","model":"3650-24PS","cat":"Distribution","port":"Vlan245","ip":"10.10.245.3/25"},{"dev":"B01-DSW-SVC-02","model":"3650-24PS","cat":"Distribution","port":"Vlan260","ip":"10.30.0.3/24"},{"dev":"B01-DSW-SVC-02","model":"3650-24PS","cat":"Distribution","port":"Vlan263","ip":"10.30.1.131/26"},{"dev":"B01-DSW-SVC-02","model":"3650-24PS","cat":"Distribution","port":"Vlan264","ip":"10.30.1.195/27"},{"dev":"B01-DSW-SVC-02","model":"3650-24PS","cat":"Distribution","port":"Vlan265","ip":"10.30.1.227/27"},{"dev":"B01-DSW-SVC-02","model":"3650-24PS","cat":"Distribution","port":"Vlan270","ip":"10.10.2.3/27"},{"dev":"B01-DSW-SVC-02","model":"3650-24PS","cat":"Distribution","port":"Vlan280","ip":"10.10.3.3/27"},{"dev":"B01-DSW-SVC-02","model":"3650-24PS","cat":"Distribution","port":"Vlan290","ip":"10.10.4.3/28"},{"dev":"B01-DSW-SVC-02","model":"3650-24PS","cat":"Distribution","port":"Vlan300","ip":"10.10.5.3/26"},{"dev":"B01-DSW-SVC-02","model":"3650-24PS","cat":"Distribution","port":"Vlan310","ip":"10.20.0.3/21"},{"dev":"B01-DSW-SVC-02","model":"3650-24PS","cat":"Distribution","port":"Vlan320","ip":"10.20.8.3/22"},{"dev":"B01-DSW-SVC-02","model":"3650-24PS","cat":"Distribution","port":"Vlan330","ip":"10.20.12.3/22"},{"dev":"B01-DSW-SVC-02","model":"3650-24PS","cat":"Distribution","port":"Vlan340","ip":"10.20.16.3/23"},{"dev":"B01-DSW-SVC-02","model":"3650-24PS","cat":"Distribution","port":"Vlan350","ip":"10.20.18.3/23"},{"dev":"B01-ASW-F01-SHARED-A","model":"2960-24TT","cat":"Access Switches","port":"Vlan240","ip":"10.10.240.11/25"},{"dev":"B01-ASW-F02-LIBRARY","model":"2960-24TT","cat":"Access Switches","port":"Vlan240","ip":"10.10.240.12/25"},{"dev":"B01-ASW-F03-IT-LAB","model":"2960-24TT","cat":"Access Switches","port":"Vlan240","ip":"10.10.240.13/25"},{"dev":"B01-ASW-F04-ROOMS","model":"2960-24TT","cat":"Access Switches","port":"Vlan240","ip":"10.10.240.14/25"},{"dev":"B02-ASW-F01","model":"2960-24TT","cat":"Access Switches","port":"Vlan240","ip":"10.10.240.21/25"},{"dev":"B02-ASW-F02","model":"2960-24TT","cat":"Access Switches","port":"Vlan240","ip":"10.10.240.22/25"},{"dev":"B02-ASW-F03","model":"2960-24TT","cat":"Access Switches","port":"Vlan240","ip":"10.10.240.23/25"},{"dev":"B04-ASW-F01-DEPTS","model":"2960-24TT","cat":"Access Switches","port":"Vlan240","ip":"10.10.240.41/25"},{"dev":"B04-ASW-F02","model":"2960-24TT","cat":"Access Switches","port":"Vlan240","ip":"10.10.240.42/25"},{"dev":"B04-ASW-F03","model":"2960-24TT","cat":"Access Switches","port":"Vlan240","ip":"10.10.240.43/25"},{"dev":"B05-ASW-F01-OFFICES","model":"2960-24TT","cat":"Access Switches","port":"Vlan240","ip":"10.10.240.51/25"},{"dev":"B05-ASW-F02","model":"2960-24TT","cat":"Access Switches","port":"Vlan240","ip":"10.10.240.52/25"},{"dev":"B05-ASW-F03","model":"2960-24TT","cat":"Access Switches","port":"Vlan240","ip":"10.10.240.53/25"},{"dev":"B06-ASW-F01-ROOMS","model":"2960-24TT","cat":"Access Switches","port":"Vlan240","ip":"10.10.240.61/25"},{"dev":"B06-ASW-F02","model":"2960-24TT","cat":"Access Switches","port":"Vlan240","ip":"10.10.240.62/25"},{"dev":"B03-ASW","model":"2960-24TT","cat":"Access Switches","port":"Vlan240","ip":"10.10.240.31/25"},{"dev":"B07-ASW","model":"2960-24TT","cat":"Access Switches","port":"Vlan240","ip":"10.10.240.71/25"},{"dev":"GRD-ASW-F01","model":"2960-24TT","cat":"Access Switches","port":"Vlan240","ip":"10.10.240.81/25"},{"dev":"B01-EDGE-01","model":"ISR4331","cat":"Core & WAN","port":"Gi0/0/0","ip":"192.0.2.1/30"},{"dev":"B01-EDGE-01","model":"ISR4331","cat":"Core & WAN","port":"Gi0/0/1","ip":"10.255.0.54/30"},{"dev":"B01-EDGE-01","model":"ISR4331","cat":"Core & WAN","port":"Gi0/0/2","ip":"10.255.0.58/30"},{"dev":"WAN-ISP-01","model":"ISR4331","cat":"Core & WAN","port":"Gi0/0/0","ip":"192.0.2.2/30"},{"dev":"WAN-ISP-01","model":"ISR4331","cat":"Core & WAN","port":"Gi0/0/1","ip":"203.0.113.1/24"},{"dev":"B01-SRV-DHCP-DNS","model":"Server-PT","cat":"Servers & Wi-Fi","port":"Fa0","ip":"10.10.230.4/26"},{"dev":"B01-SRV-AAA","model":"Server-PT","cat":"Servers & Wi-Fi","port":"Fa0","ip":"10.10.230.5/26"},{"dev":"B01-SRV-TICKET","model":"Server-PT","cat":"Servers & Wi-Fi","port":"Fa0","ip":"10.10.230.6/26"},{"dev":"WAN-SRV-PUBLIC","model":"Server-PT","cat":"Core & WAN","port":"Fa0","ip":"203.0.113.10/24"},{"dev":"B01-CASH-A","model":"PC-PT","cat":"End Devices","port":"Fa0","ip":"10.10.30.4/26"},{"dev":"B04-F3-LAB","model":"PC-PT","cat":"End Devices","port":"Fa0","ip":"10.30.2.32/23"},{"dev":"B06-TEST","model":"PC-PT","cat":"End Devices","port":"Fa0","ip":"10.20.8.4/22"},{"dev":"GRD-SEC-PC","model":"PC-PT","cat":"End Devices","port":"Fa0","ip":"10.10.2.4/27"},{"dev":"B01-WLC-01","model":"WLC-3504","cat":"Servers & Wi-Fi","port":"management","ip":"10.10.4.4/28"},{"dev":"B01-WLC-01","model":"WLC-3504","cat":"Servers & Wi-Fi","port":"virtual","ip":"192.0.2.1/32"},{"dev":"B01-WLC-01","model":"WLC-3504","cat":"Servers & Wi-Fi","port":"students","ip":"10.20.7.250/21"},{"dev":"B01-WLC-01","model":"WLC-3504","cat":"Servers & Wi-Fi","port":"guest","ip":"10.20.19.250/23"},{"dev":"B01-WLC-02","model":"WLC-3504","cat":"Servers & Wi-Fi","port":"management","ip":"10.10.4.5/28"},{"dev":"B01-WIFI-TEST","model":"Laptop-PT","cat":"End Devices","port":"Wi0","ip":"10.20.18.9/23"},{"dev":"B02-WIFI-TEST","model":"Laptop-PT","cat":"End Devices","port":"Wi0","ip":"10.20.0.10/21"},{"dev":"B04-WIFI-TEST","model":"Laptop-PT","cat":"End Devices","port":"Wi0","ip":"10.20.0.5/21"},{"dev":"B05-WIFI-TEST","model":"Laptop-PT","cat":"End Devices","port":"Wi0","ip":"10.20.18.5/23"},{"dev":"B06-WIFI-TEST","model":"Laptop-PT","cat":"End Devices","port":"Wi0","ip":"10.20.0.4/21"},{"dev":"B03-WIFI-TEST","model":"Laptop-PT","cat":"End Devices","port":"Wi0","ip":"10.20.0.11/21"},{"dev":"B07-WIFI-TEST","model":"Laptop-PT","cat":"End Devices","port":"Wi0","ip":"10.20.18.4/23"},{"dev":"B01-WIFI-CNTR","model":"Laptop-PT","cat":"End Devices","port":"Wi0","ip":"10.20.0.7/21"},{"dev":"B04-DEPTx6","model":"PC-PT","cat":"End Devices","port":"Fa0","ip":"10.10.70.18/26"},{"dev":"B06-PRIN","model":"PC-PT","cat":"End Devices","port":"Fa0","ip":"10.10.140.4/25"},{"dev":"B01-HR-PC","model":"PC-PT","cat":"End Devices","port":"Fa0","ip":"10.10.40.13/27"},{"dev":"B05-NL-G1-R","model":"2911","cat":"NetLab","port":"Gi0/0","ip":"192.168.1.1/24"},{"dev":"B05-NL-G1-SW","model":"2960-24TT","cat":"NetLab","port":"Vlan1","ip":"192.168.1.5/24"},{"dev":"B05-NL-G1-PC1","model":"PC-PT","cat":"NetLab","port":"Fa0","ip":"192.168.1.2/24"},{"dev":"B05-NL-G1-PC2","model":"PC-PT","cat":"NetLab","port":"Fa0","ip":"192.168.1.3/24"},{"dev":"B05-NL-G1-PC3","model":"PC-PT","cat":"NetLab","port":"Fa0","ip":"192.168.1.4/24"},{"dev":"B05-ASW-F02-LAB1","model":"2960-24TT","cat":"Access Switches","port":"Vlan240","ip":"10.10.240.54/25"},{"dev":"B05-ASW-F02-LAB2","model":"2960-24TT","cat":"Access Switches","port":"Vlan240","ip":"10.10.240.55/25"},{"dev":"B05-ASW-F02-LAB3","model":"2960-24TT","cat":"Access Switches","port":"Vlan240","ip":"10.10.240.56/25"},{"dev":"B06-ASW-F03","model":"2960-24TT","cat":"Access Switches","port":"Vlan240","ip":"10.10.240.63/25"},{"dev":"B06-ASW-F04","model":"2960-24TT","cat":"Access Switches","port":"Vlan240","ip":"10.10.240.64/25"},{"dev":"CAMPUS-AP-1","model":"LAP-PT","cat":"Servers & Wi-Fi","port":"Gi0","ip":"10.10.245.6/25"},{"dev":"CAMPUS-AP-2","model":"LAP-PT","cat":"Servers & Wi-Fi","port":"Gi0","ip":"10.10.245.4/25"},{"dev":"CAMPUS-AP-3","model":"LAP-PT","cat":"Servers & Wi-Fi","port":"Gi0","ip":"10.10.245.5/25"}],"ospf":[{"dev":"B01-CORE-01","rid":"10.255.255.1","area":"0.0.0.0","nbrs":8,"role":"Campus Core (Primary)"},{"dev":"B01-CORE-02","rid":"10.255.255.2","area":"0.0.0.0","nbrs":8,"role":"Campus Core (Secondary)"},{"dev":"B01-EDGE-01","rid":"10.255.0.54","area":"0.0.0.0","nbrs":2,"role":"WAN Edge / NAT-PAT"},{"dev":"B01-DSW-ADMIN-01","rid":"10.255.0.6","area":"0.0.0.0","nbrs":2,"role":"Admin Dist (Active HSRP)"},{"dev":"B01-DSW-ADMIN-02","rid":"10.255.0.14","area":"0.0.0.0","nbrs":2,"role":"Admin Dist (Standby HSRP)"},{"dev":"B01-DSW-COL-01","rid":"10.255.0.22","area":"0.0.0.0","nbrs":2,"role":"College Dist (Active HSRP)"},{"dev":"B01-DSW-COL-02","rid":"10.255.0.30","area":"0.0.0.0","nbrs":2,"role":"College Dist (Standby HSRP)"},{"dev":"B01-DSW-SVC-01","rid":"10.255.0.38","area":"0.0.0.0","nbrs":2,"role":"Services Dist (Active HSRP)"},{"dev":"B01-DSW-SVC-02","rid":"10.255.0.46","area":"0.0.0.0","nbrs":2,"role":"Services Dist (Standby HSRP)"}],"p2p":[["10.255.0.0/30","B01-CORE-01 Gi1/0/1 (.1)","B01-CORE-02 Gi1/0/1 (.2)"],["10.255.0.4/30","B01-CORE-01 Gi1/0/2 (.5)","B01-DSW-ADMIN-01 Gi1/0/1 (.6)"],["10.255.0.8/30","B01-CORE-02 Gi1/0/2 (.9)","B01-DSW-ADMIN-01 Gi1/0/2 (.10)"],["10.255.0.12/30","B01-CORE-01 Gi1/0/3 (.13)","B01-DSW-ADMIN-02 Gi1/0/1 (.14)"],["10.255.0.16/30","B01-CORE-02 Gi1/0/3 (.17)","B01-DSW-ADMIN-02 Gi1/0/2 (.18)"],["10.255.0.20/30","B01-CORE-01 Gi1/0/4 (.21)","B01-DSW-COL-01 Gi1/0/1 (.22)"],["10.255.0.24/30","B01-CORE-02 Gi1/0/4 (.25)","B01-DSW-COL-01 Gi1/0/2 (.26)"],["10.255.0.28/30","B01-CORE-01 Gi1/0/5 (.29)","B01-DSW-COL-02 Gi1/0/1 (.30)"],["10.255.0.32/30","B01-CORE-02 Gi1/0/5 (.33)","B01-DSW-COL-02 Gi1/0/2 (.34)"],["10.255.0.36/30","B01-CORE-01 Gi1/0/6 (.37)","B01-DSW-SVC-01 Gi1/0/1 (.38)"],["10.255.0.40/30","B01-CORE-02 Gi1/0/6 (.41)","B01-DSW-SVC-01 Gi1/0/2 (.42)"],["10.255.0.44/30","B01-CORE-01 Gi1/0/7 (.45)","B01-DSW-SVC-02 Gi1/0/1 (.46)"],["10.255.0.48/30","B01-CORE-02 Gi1/0/7 (.49)","B01-DSW-SVC-02 Gi1/0/2 (.50)"],["10.255.0.52/30","B01-CORE-01 Gi1/0/8 (.53)","B01-EDGE-01 Gi0/0/1 (.54)"],["10.255.0.56/30","B01-CORE-02 Gi1/0/8 (.57)","B01-EDGE-01 Gi0/0/2 (.58)"],["192.0.2.0/30","B01-EDGE-01 Gi0/0/0 (.1)","WAN-ISP-01 Gi0/0/0 (.2)"],["203.0.113.0/24","WAN-ISP-01 Gi0/0/1 (.1)","WAN-SRV-PUBLIC Fa0 (.10)"]],"acls":[{"name":"ACL-WAN-IN","type":"Extended","applied":"B01-EDGE-01 \u00b7 Gi0/0/0 (in)","dev":"B01-EDGE-01","purpose":"Protects campus perimeter from unsolicited Internet inbound traffic.","rules":["permit icmp any any","permit tcp any any established","permit udp any eq domain any","permit udp any eq 123 any","deny ip any any"]},{"name":"ACL-STUDENT-IN","type":"Extended","applied":"B01-DSW-SVC-01/02 \u00b7 Vlan310, 320, 330, 340 (in)","dev":"B01-DSW-SVC-01","purpose":"Allows student DHCP, DNS, Ticketing portal & Internet while isolating Admin/Finance/HR/CCTV/Servers/Mgmt.","rules":["permit udp any eq bootpc any eq bootps","permit udp any host 10.10.230.4 eq domain","permit tcp any host 10.10.230.6 eq www / 443","deny ip any -> Exec(10), Finance(30), HR(40), CCTV(210), Servers(230), Mgmt(240/245), WLC(290), Transit(10.255.0.0/24)","permit ip any any"]},{"name":"ACL-GUEST-IN","type":"Extended","applied":"B01-DSW-SVC-01/02 \u00b7 Vlan350 (in)","dev":"B01-DSW-SVC-01","purpose":"Strict Guest Wi-Fi isolation: DHCP + DNS + Internet only; blocks all internal 10.0.0.0/8 campus subnets.","rules":["permit udp any eq bootpc any eq bootps","permit tcp/udp 10.20.18.0/23 host 10.10.230.4 eq domain","permit icmp 10.20.18.0/23 10.20.18.0/23","deny ip 10.20.18.0/23 10.0.0.0/8","permit ip 10.20.18.0/23 any"]},{"name":"NAT-INSIDE","type":"Standard","applied":"B01-EDGE-01 \u00b7 PAT Overload \u2192 Gi0/0/0","dev":"B01-EDGE-01","purpose":"Translates all private campus RFC1918 traffic (10.0.0.0/8) to WAN interface 192.0.2.1.","rules":["permit 10.0.0.0 0.255.255.255"]}],"services":[{"dev":"B01-SRV-DHCP-DNS","role":"DHCP & DNS Server","ip":"10.10.230.4/26","vlan":"VLAN 230","detail":"17 active DHCP pools (58 leases) serving wired/wireless VLANs via DSW ip helper-address + Campus DNS."},{"dev":"B01-SRV-AAA","role":"AAA / RADIUS Server","ip":"10.10.230.5/26","vlan":"VLAN 230","detail":"Centralized authentication & accounting server in Services VLAN 230."},{"dev":"B01-SRV-TICKET","role":"Web / Ticketing Portal","ip":"10.10.230.6/26","vlan":"VLAN 230","detail":"Campus web/helpdesk server (HTTP/80 & HTTPS/443 explicitly permitted in ACL-STUDENT-IN)."},{"dev":"WAN-SRV-PUBLIC","role":"Public Internet Server","ip":"203.0.113.10/24","vlan":"WAN Cloud","detail":"External test web/DNS target reachable via B01-EDGE-01 NAT/PAT and WAN-ISP-01 (192.0.2.2)."},{"dev":"B01-WLC-01","role":"Primary Wireless Controller","ip":"10.10.4.4/28","vlan":"VLAN 290","detail":"WLC-3504 managing LAPs; interfaces: management 10.10.4.4, virtual 192.0.2.1, students 10.20.7.250/21, guest 10.20.19.250/23."},{"dev":"B01-WLC-02","role":"Standby Wireless Controller","ip":"10.10.4.5/28","vlan":"VLAN 290","detail":"Redundant WLC-3504 HA peer connected to B01-DSW-SVC-02 Gi1/0/15."},{"dev":"CAMPUS-AP-1","role":"Lightweight AP (LAP-PT)","ip":"10.10.245.6/25","vlan":"VLAN 245","detail":"CAPWAP-managed ceiling AP (along with CAMPUS-AP-2 .4 & CAMPUS-AP-3 .5) in AP-MANAGEMENT VLAN 245."},{"dev":"B01-NVR","role":"CCTV NVR Server","ip":"VLAN 210 DHCP","vlan":"VLAN 210","detail":"Network Video Recorder connected to B01-ASW-F03-IT-LAB serving campus IP cameras (VLAN 210)."}],"l2":[["Spanning Tree","Rapid-PVST+ active across all 6 DSWs + 23 campus ASWs (261/833 pruned STP instances; 0 end-device BPDU floods)."],["Edge Protection","PortFast + BPDU Filter enabled on 102 access edge ports; VLAN 998 for unused ports, VLAN 999 native trunk VLAN."],["Redundancy (L2/L3)","24 Port-Channel / dual-uplink trunks UP/UP; HSRP active/standby (.1 VIP, .2/.3 SVI) across all 3 DSW pairs."],["Routing & Convergence","OSPFv2 Area 0.0.0.0 across 9 L3 devices with 30 FULL adjacencies; ECMP dual paths between Core-01/02, DSWs, and Edge."],["NetLab Isolation","B05 NetLab 1/10 (192.168.1.0/24: B05-NL-G1-R .1, SW .5, PC1\u20133 .2\u2013.4) physically isolated from production campus."]]};
+const RAW = {"M":["2911","2960-24TT","3650-24PS","AccessPoint-PT","ISR4331","LAP-PT","Laptop-PT","PC-PT","Printer-PT","Server-PT","WLC-3504","WiredEndDevice-PT"],"Z":["B01 BLUE (ADMIN)","B02 GS / JHS / SHS","B04 COLLEGE A","B05 COLLEGE B","B06 JHS / SHS","CORE | DIST | SERVICES","GYM / CHAPEL / FAC","WAN / INTERNET CLOUD"],"D":[["B01-CORE-01",2,1573,134,5,0,["Gi1/0/1: 10.255.0.1","Gi1/0/2: 10.255.0.5","Gi1/0/3: 10.255.0.13","Gi1/0/4: 10.255.0.21"],8],["B01-CORE-02",2,1813,134,5,0,["Gi1/0/1: 10.255.0.2","Gi1/0/2: 10.255.0.9","Gi1/0/3: 10.255.0.17","Gi1/0/4: 10.255.0.25"],8],["B01-DSW-ADMIN-01",2,1490,272,5,0,["Gi1/0/1: 10.255.0.6","Gi1/0/2: 10.255.0.10","Vlan10: 10.10.10.2","Vlan30: 10.10.30.2"],9],["B01-DSW-ADMIN-02",2,1528,412,5,0,["Gi1/0/1: 10.255.0.14","Gi1/0/2: 10.255.0.18","Vlan10: 10.10.10.3","Vlan30: 10.10.30.3"],9],["B01-DSW-COL-01",2,1758,272,5,0,["Gi1/0/1: 10.255.0.22","Gi1/0/2: 10.255.0.26","Vlan60: 10.10.60.2","Vlan70: 10.10.70.2"],12],["B01-DSW-COL-02",2,1796,412,5,0,["Gi1/0/1: 10.255.0.30","Gi1/0/2: 10.255.0.34","Vlan60: 10.10.60.3","Vlan70: 10.10.70.3"],12],["B01-DSW-SVC-01",2,2026,272,5,0,["Gi1/0/1: 10.255.0.38","Gi1/0/2: 10.255.0.42","Vlan20: 10.10.20.2","Vlan50: 10.10.50.2"],26],["B01-DSW-SVC-02",2,2064,412,5,0,["Gi1/0/1: 10.255.0.46","Gi1/0/2: 10.255.0.50","Vlan20: 10.10.20.3","Vlan50: 10.10.50.3"],26],["B01-ASW-F01-SHARED-A",1,106,791,0,0,["Vlan240: 10.10.240.11"],1],["B01-ASW-F02-LIBRARY",1,1086,1076,0,0,["Vlan240: 10.10.240.12"],1],["B01-ASW-F03-IT-LAB",1,602,1076,0,0,["Vlan240: 10.10.240.13"],1],["B01-ASW-F04-ROOMS",1,106,1076,0,0,["Vlan240: 10.10.240.14"],1],["B02-ASW-F01",1,106,1424,1,0,["Vlan240: 10.10.240.21"],1],["B02-ASW-F02",1,572,1454,1,0,["Vlan240: 10.10.240.22"],1],["B02-ASW-F03",1,824,1454,1,0,["Vlan240: 10.10.240.23"],1],["B04-ASW-F01-DEPTS",1,1400,791,2,0,["Vlan240: 10.10.240.41"],1],["B04-ASW-F02",1,1390,1076,2,0,["Vlan240: 10.10.240.42"],1],["B04-ASW-F03",1,1662,1076,2,0,["Vlan240: 10.10.240.43"],1],["B05-ASW-F01-OFFICES",1,106,141,3,0,["Vlan240: 10.10.240.51"],1],["B05-ASW-F02",1,1024,141,3,0,["Vlan240: 10.10.240.52"],1],["B05-ASW-F03",1,568,435,3,0,["Vlan240: 10.10.240.53"],1],["B06-ASW-F01-ROOMS",1,1984,791,4,0,["Vlan240: 10.10.240.61"],1],["B06-ASW-F02",1,2442,791,4,0,["Vlan240: 10.10.240.62"],1],["B03-ASW",1,1125,1454,6,0,["Vlan240: 10.10.240.31"],1],["B07-ASW",1,1578,1454,6,0,["Vlan240: 10.10.240.71"],1],["GRD-ASW-F01",1,2603,1454,6,0,["Vlan240: 10.10.240.81"],1],["B01-EDGE-01",4,2060,134,5,0,["Gi0/0/0: 192.0.2.1","Gi0/0/1: 10.255.0.54","Gi0/0/2: 10.255.0.58"],3],["WAN-ISP-01",4,2406,272,7,0,["Gi0/0/0: 192.0.2.2","Gi0/0/1: 203.0.113.1"],2],["B01-SRV-DHCP-DNS",9,1436,560,5,230,["Fa0: 10.10.230.4"],1],["B01-SRV-AAA",9,2106,560,5,230,["Fa0: 10.10.230.5"],1],["B01-SRV-TICKET",9,1604,560,5,230,["Fa0: 10.10.230.6"],1],["WAN-SRV-PUBLIC",9,2586,272,7,0,["Fa0: 203.0.113.10"],1],["B01-CASH-A",7,94,910,0,30,["Fa0: 10.10.30.4"],1],["B04-F3-LAB",7,1662,1195,2,261,["Fa0: 10.30.2.32"],1],["B06-TEST",7,2426,910,4,320,["Fa0: 10.20.8.4"],1],["GRD-SEC-PC",7,2548,1650,6,270,["Fa0: 10.10.2.4"],1],["B01-WLC-01",10,1771,560,5,0,["Vlan1: 10.10.4.4","management: 10.10.4.4","virtual: 192.0.2.1","students: 10.20.7.250"],5],["B01-WLC-02",10,1938,560,5,0,["Vlan1: 10.10.4.5","management: 10.10.4.5"],2],["B01-WIFI-TEST",6,1086,910,0,0,["Wi0: 10.20.18.9"],1],["B02-WIFI-TEST",6,692,1650,1,0,["Wi0: 10.20.0.10"],1],["B04-WIFI-TEST",6,1520,1195,2,0,["Wi0: 10.20.0.5"],1],["B05-WIFI-TEST",6,880,265,3,0,["Wi0: 10.20.18.5"],1],["B06-WIFI-TEST",6,2656,910,4,0,["Wi0: 10.20.0.4"],1],["B03-WIFI-TEST",6,1435,1650,6,0,["Wi0: 10.20.0.11"],1],["B07-WIFI-TEST",6,1878,1650,6,0,["Wi0: 10.20.18.4"],1],["B01-WIFI-CNTR",6,2424,1650,6,0,["Wi0: 10.20.0.7"],1],["B01-PRNBx6",8,962,910,0,30,["Fa0: 169.254.194.234"],1],["B01-LPRNx2",8,1210,1195,0,200,["Fa0: 169.254.6.38"],1],["B01-IPRNx3",8,829,1195,0,240,["Fa0: 169.254.183.31"],1],["B01-LIBx15",7,1086,1195,0,263,["Fa0: 169.254.81.87"],1],["B01-ITx5",7,588,1195,0,240,["Fa0: 169.254.180.22"],1],["B01-SPCH",7,92,1195,0,115,["Fa0: 169.254.194.138"],1],["B01-NURS",7,213,1195,0,110,["Fa0: 169.254.233.147"],1],["B02-LABx31",7,90,1549,1,340,["Fa0: 169.254.37.173"],1],["B02-ROBO",7,207,1549,1,262,["Fa0: 169.254.76.213"],1],["B04-DEPTx6",7,1392,910,2,70,["Fa0: 10.10.70.18"],1],["B04-NSTP",7,1525,910,2,155,["Fa0: 169.254.48.74"],1],["B04-PRNx18",8,1657,910,2,70,["Fa0: 169.254.134.101"],1],["B05-NURSx4",7,88,265,3,110,["Fa0: 169.254.34.238"],1],["B05-GUID",7,202,265,3,50,["Fa0: 169.254.211.137"],1],["B05-PREF",7,314,265,3,50,["Fa0: 169.254.106.104"],1],["B05-L1x31",7,948,559,3,261,["Fa0: 169.254.195.38"],1],["B05-DRAFT",7,555,559,3,262,["Fa0: 169.254.29.106"],1],["B05-PRNx2",8,428,265,3,50,["Fa0: 169.254.93.62"],1],["B06-PRIN",7,1966,910,4,140,["Fa0: 10.10.140.4"],1],["B06-PRNx4",8,2076,910,4,140,["Fa0: 169.254.200.79"],1],["B03-ATTND",7,1107,1650,6,50,["Fa0: 169.254.97.52"],1],["B07-PC-x3",7,1558,1650,6,280,["Fa0: 169.254.129.97"],1],["B01-ACCT-B",7,714,910,0,30,["Fa0: 169.254.28.9"],1],["B01-HR-PC",7,218,910,0,40,["Fa0: 10.10.40.13"],1],["B01-EXEC",7,1210,910,0,10,["Fa0: 169.254.134.94"],1],["B04-TV-F2x7",11,1390,1195,2,260,["Fa0: 169.254.91.124"],1],["B01-TV-CNF",11,333,1195,0,260,["Fa0: 169.254.147.36"],1],["B01-TV-NRS",11,454,1195,0,260,["Fa0: 169.254.42.179"],1],["B01-CAM-x8",11,590,910,0,210,["Fa0: 169.254.8.121"],1],["B02-TV-KIND",11,440,1549,1,260,["Fa0: 169.254.187.172"],1],["B02-TV-LAB",11,106,1674,1,260,["Fa0: 169.254.97.92"],1],["B02-TV-ROBO",11,265,1674,1,260,["Fa0: 169.254.16.203"],1],["B02-CAM-x6",11,424,1674,1,210,["Fa0: 169.254.21.187"],1],["B02-TV-F2x5",11,572,1650,1,260,["Fa0: 169.254.43.190"],1],["B02-TV-F3x5",11,882,1650,1,260,["Fa0: 169.254.193.57"],1],["B04-CAM-x6",11,1790,910,2,210,["Fa0: 169.254.115.163"],1],["B04-TV-F3x7",11,1792,1195,2,260,["Fa0: 169.254.76.171"],1],["B05-TV-NURS",11,540,265,3,260,["Fa0: 169.254.123.16"],1],["B05-TV-F1x4",11,654,265,3,260,["Fa0: 169.254.6.36"],1],["B05-CAM-x6",11,766,265,3,210,["Fa0: 169.254.233.211"],1],["B05-TV-LABS",11,1010,265,3,260,["Fa0: 169.254.14.35"],1],["B05-TV-NETLAB",11,1129,265,3,260,["Fa0: 169.254.182.159"],1],["B05-TV-F2x6",11,1248,265,3,260,["Fa0: 169.254.145.3"],1],["B05-TV-DRAFT",11,678,559,3,260,["Fa0: 169.254.113.81"],1],["B05-TV-F3x9",11,801,559,3,260,["Fa0: 169.254.124.235"],1],["B06-TV-F1x8",11,2188,910,4,260,["Fa0: 169.254.220.169"],1],["B06-CAM-x8",11,2298,910,4,210,["Fa0: 169.254.213.222"],1],["B06-TV-F2x10",11,2541,910,4,260,["Fa0: 169.254.134.11"],1],["B03-TV-GYM",11,1216,1650,6,260,["Fa0: 169.254.189.52"],1],["B03-CAM-x2",11,1326,1650,6,210,["Fa0: 169.254.155.29"],1],["B07-TV-x4",11,1665,1650,6,260,["Fa0: 169.254.160.90"],1],["B07-CAM-x2",11,1771,1650,6,210,["Fa0: 169.254.161.107"],1],["GRD-CAM-x10",11,2658,1650,6,210,["Fa0: 169.254.8.65"],1],["B05-NL-G1-R",0,200,435,3,0,["Gi0/0: 192.168.1.1"],1],["B05-NL-G1-SW",1,88,435,3,0,["Vlan1: 192.168.1.5"],1],["B05-NL-G1-PC1",7,106,559,3,0,["Fa0: 192.168.1.2"],1],["B05-NL-G1-PC2",7,256,559,3,0,["Fa0: 192.168.1.3"],1],["B05-NL-G1-PC3",7,406,559,3,0,["Fa0: 192.168.1.4"],1],["B01-ACCT-A",7,342,910,0,30,["Fa0: 169.254.229.173"],1],["B01-PRNAx6",8,466,910,0,30,["Fa0: 169.254.212.133"],1],["B01-CASH-B",7,838,910,0,30,["Fa0: 169.254.125.179"],1],["B05-ASW-F02-LAB1",1,948,435,3,0,["Vlan240: 10.10.240.54"],1],["B05-ASW-F02-LAB2",1,1092,435,3,0,["Vlan240: 10.10.240.55"],1],["B05-ASW-F02-LAB3",1,1236,435,3,0,["Vlan240: 10.10.240.56"],1],["B05-L2x31",7,1092,559,3,261,["Fa0: 169.254.18.164"],1],["B05-L3x31",7,1236,559,3,261,["Fa0: 169.254.0.44"],1],["B01-AP-F03",3,936,1076,0,350,[],0],["B02-AP-F03",3,940,1454,1,310,[],0],["B04-AP-F02",3,1520,1076,2,310,[],0],["B06-AP-F01",3,2280,791,4,310,[],0],["B03-AP",3,1271,1454,6,310,[],0],["B01-NVR",9,950,1195,0,210,["Fa0: 169.254.102.218"],1],["B01-CLx31",7,709,1195,0,261,["Fa0: 169.254.14.120"],1],["B01-AP-F01",3,1198,791,0,350,[],0],["B01-AP-F02",3,1210,1076,0,310,[],0],["B01-AP-F04",3,440,1076,0,310,[],0],["B02-AP-F01",3,424,1424,1,340,[],0],["B02-AP-F02",3,692,1454,1,340,[],0],["B02-INST",7,323,1549,1,130,["Fa0: 169.254.117.81"],1],["B04-AP-F01",3,1782,791,2,310,[],0],["B04-AP-F03",3,1792,1076,2,310,[],0],["B05-AP-F01",3,862,141,3,350,[],0],["B05-AP-F02",3,1234,141,3,310,[],0],["B05-AP-F03",3,788,435,3,310,[],0],["B06-AP-F02",3,2640,791,4,310,[],0],["B06-ASW-F03",1,1984,1076,4,0,["Vlan240: 10.10.240.63"],1],["B06-ASW-F04",1,2393,1076,4,0,["Vlan240: 10.10.240.64"],1],["B06-TV-F3x10",11,2108,1195,4,260,["Fa0: 169.254.91.91"],1],["B06-TV-F4x10",11,2516,1195,4,260,["Fa0: 169.254.57.67"],1],["B06-AP-F03",3,2231,1076,4,310,[],0],["B06-AP-F04",3,2640,1076,4,310,[],0],["B07-AP",3,1858,1454,6,350,[],0],["B03-AP-2",3,1417,1454,6,310,[],0],["SC-AP-01",3,2000,1650,6,310,[],0],["SC-AP-02",3,2106,1650,6,310,[],0],["SC-AP-03",3,2212,1650,6,310,[],0],["SC-AP-04",3,2318,1650,6,310,[],0],["NL_SWITCH",1,312,435,3,0,[],0],["NL_SWITCH-2",1,424,435,3,0,[],0],["CAMPUS-AP-1",5,2020,1454,6,245,["Gi0: 10.10.245.6"],1],["CAMPUS-AP-2",5,2212,1454,6,245,["Gi0: 10.10.245.4"],1],["CAMPUS-AP-3",5,2404,1454,6,245,["Gi0: 10.10.245.5"],1]],"L":[[8,"Fa0/3",32,"Fa0",0,1],[28,"Fa0",6,"Gi1/0/17",0,1],[29,"Fa0",7,"Gi1/0/17",0,1],[30,"Fa0",6,"Gi1/0/18",0,1],[36,"Gi1",6,"Gi1/0/19",0,1],[33,"Fa0",17,"Fa0/3",0,1],[34,"Fa0",22,"Fa0/3",0,1],[27,"Gi0/0/1",31,"Fa0",0,1],[26,"Gi0/0/1",0,"Gi1/0/8",0,1],[0,"Gi1/0/1",1,"Gi1/0/1",0,1],[0,"Gi1/0/2",2,"Gi1/0/1",0,1],[1,"Gi1/0/2",2,"Gi1/0/2",0,1],[2,"Gi1/0/4",8,"Fa0/1",0,1],[2,"Gi1/0/5",9,"Fa0/1",0,1],[2,"Gi1/0/6",10,"Fa0/1",0,1],[2,"Gi1/0/7",11,"Fa0/1",0,1],[2,"Gi1/0/8",12,"Fa0/1",0,1],[2,"Gi1/0/9",13,"Fa0/1",0,1],[2,"Gi1/0/10",14,"Fa0/1",0,1],[0,"Gi1/0/3",3,"Gi1/0/1",0,1],[1,"Gi1/0/3",3,"Gi1/0/2",0,1],[3,"Gi1/0/4",8,"Fa0/2",0,1],[3,"Gi1/0/5",9,"Fa0/2",0,1],[3,"Gi1/0/6",10,"Fa0/2",0,1],[3,"Gi1/0/7",11,"Fa0/2",0,1],[3,"Gi1/0/8",12,"Fa0/2",0,1],[3,"Gi1/0/9",13,"Fa0/2",0,1],[3,"Gi1/0/10",14,"Fa0/2",0,1],[2,"Gi1/0/3",3,"Gi1/0/3",0,1],[0,"Gi1/0/4",4,"Gi1/0/1",0,1],[1,"Gi1/0/4",4,"Gi1/0/2",0,1],[4,"Gi1/0/4",15,"Fa0/1",0,1],[4,"Gi1/0/5",16,"Fa0/1",0,1],[4,"Gi1/0/6",17,"Fa0/1",0,1],[4,"Gi1/0/7",18,"Fa0/1",0,1],[4,"Gi1/0/8",19,"Fa0/1",0,1],[4,"Gi1/0/9",20,"Fa0/1",0,1],[0,"Gi1/0/5",5,"Gi1/0/1",0,1],[1,"Gi1/0/5",5,"Gi1/0/2",0,1],[5,"Gi1/0/4",15,"Fa0/2",0,1],[5,"Gi1/0/5",16,"Fa0/2",0,1],[5,"Gi1/0/6",17,"Fa0/2",0,1],[5,"Gi1/0/7",18,"Fa0/2",0,1],[5,"Gi1/0/8",19,"Fa0/2",0,1],[5,"Gi1/0/9",20,"Fa0/2",0,1],[4,"Gi1/0/3",5,"Gi1/0/3",0,1],[0,"Gi1/0/6",6,"Gi1/0/1",0,1],[1,"Gi1/0/6",6,"Gi1/0/2",0,1],[6,"Gi1/0/4",21,"Fa0/1",0,1],[6,"Gi1/0/5",22,"Fa0/1",0,1],[6,"Gi1/0/6",23,"Fa0/1",0,1],[6,"Gi1/0/7",24,"Fa0/1",0,1],[6,"Gi1/0/8",25,"Fa0/1",0,1],[0,"Gi1/0/7",7,"Gi1/0/1",0,1],[1,"Gi1/0/7",7,"Gi1/0/2",0,1],[7,"Gi1/0/4",21,"Fa0/2",0,1],[7,"Gi1/0/5",22,"Fa0/2",0,1],[7,"Gi1/0/6",23,"Fa0/2",0,1],[7,"Gi1/0/7",24,"Fa0/2",0,1],[7,"Gi1/0/8",25,"Fa0/2",0,1],[6,"Gi1/0/3",7,"Gi1/0/3",0,1],[4,"Gi1/0/10",6,"Gi1/0/14",0,1],[3,"Gi1/0/11",7,"Gi1/0/13",0,1],[5,"Gi1/0/10",7,"Gi1/0/14",0,1],[7,"Gi1/0/15",37,"Gi1",0,1],[27,"Gi0/0/0",26,"Gi0/0/0",0,1],[9,"Fa0/4",49,"Fa0",0,1],[9,"Fa0/5",47,"Fa0",0,1],[10,"Fa0/4",50,"Fa0",0,1],[10,"Fa0/5",48,"Fa0",0,1],[11,"Fa0/4",51,"Fa0",0,1],[11,"Fa0/5",52,"Fa0",0,1],[12,"Fa0/4",53,"Fa0",0,1],[12,"Fa0/5",54,"Fa0",0,1],[15,"Fa0/4",55,"Fa0",0,1],[15,"Fa0/5",56,"Fa0",0,1],[15,"Fa0/6",57,"Fa0",0,1],[18,"Fa0/4",58,"Fa0",0,1],[18,"Fa0/5",59,"Fa0",0,1],[18,"Fa0/6",60,"Fa0",0,1],[18,"Fa0/7",63,"Fa0",0,1],[20,"Fa0/4",62,"Fa0",0,1],[21,"Fa0/4",64,"Fa0",0,1],[21,"Fa0/5",65,"Fa0",0,1],[23,"Fa0/4",66,"Fa0",0,1],[24,"Fa0/4",67,"Fa0",0,1],[8,"Fa0/4",69,"Fa0",0,1],[16,"Fa0/4",71,"Fa0",0,1],[11,"Fa0/6",72,"Fa0",0,1],[11,"Fa0/7",73,"Fa0",0,1],[8,"Fa0/5",74,"Fa0",0,1],[12,"Fa0/6",75,"Fa0",0,1],[12,"Fa0/7",76,"Fa0",0,1],[12,"Fa0/8",77,"Fa0",0,1],[12,"Fa0/9",78,"Fa0",0,1],[13,"Fa0/4",79,"Fa0",0,1],[14,"Fa0/4",80,"Fa0",0,1],[15,"Fa0/7",81,"Fa0",0,1],[17,"Fa0/4",82,"Fa0",0,1],[18,"Fa0/8",83,"Fa0",0,1],[18,"Fa0/9",84,"Fa0",0,1],[18,"Fa0/10",85,"Fa0",0,1],[19,"Fa0/5",86,"Fa0",0,1],[19,"Fa0/6",87,"Fa0",0,1],[19,"Fa0/7",88,"Fa0",0,1],[20,"Fa0/5",89,"Fa0",0,1],[20,"Fa0/6",90,"Fa0",0,1],[21,"Fa0/6",91,"Fa0",0,1],[21,"Fa0/7",92,"Fa0",0,1],[22,"Fa0/4",93,"Fa0",0,1],[23,"Fa0/5",94,"Fa0",0,1],[23,"Fa0/6",95,"Fa0",0,1],[24,"Fa0/5",96,"Fa0",0,1],[24,"Fa0/6",97,"Fa0",0,1],[100,"Gi0/1",99,"Gi0/0",0,1],[100,"Fa0/1",101,"Fa0",0,1],[100,"Fa0/2",102,"Fa0",0,1],[100,"Fa0/3",103,"Fa0",0,1],[8,"Fa0/6",104,"Fa0",0,1],[8,"Fa0/7",105,"Fa0",0,1],[107,"Fa0/3",61,"Fa0",0,1],[108,"Fa0/3",110,"Fa0",0,1],[109,"Fa0/3",111,"Fa0",0,1],[4,"Gi1/0/11",107,"Fa0/1",0,1],[5,"Gi1/0/11",107,"Fa0/2",0,1],[4,"Gi1/0/12",108,"Fa0/1",0,1],[5,"Gi1/0/12",108,"Fa0/2",0,1],[4,"Gi1/0/13",109,"Fa0/1",0,1],[5,"Gi1/0/13",109,"Fa0/2",0,1],[10,"Fa0/3",112,"Port 0",0,1],[14,"Fa0/3",113,"Port 0",0,1],[16,"Fa0/3",114,"Port 0",0,1],[21,"Fa0/3",115,"Port 0",0,1],[23,"Fa0/3",116,"Port 0",0,1],[10,"Fa0/6",117,"Fa0",0,1],[10,"Fa0/7",118,"Fa0",0,1],[8,"Fa0/8",119,"Port 0",0,1],[9,"Fa0/6",120,"Port 0",0,1],[11,"Fa0/8",121,"Port 0",0,1],[12,"Fa0/10",122,"Port 0",0,1],[13,"Fa0/5",123,"Port 0",0,1],[12,"Fa0/11",124,"Fa0",0,1],[15,"Fa0/8",125,"Port 0",0,1],[17,"Fa0/5",126,"Port 0",0,1],[18,"Fa0/11",127,"Port 0",0,1],[19,"Fa0/8",128,"Port 0",0,1],[20,"Fa0/7",129,"Port 0",0,1],[22,"Fa0/5",130,"Port 0",0,1],[6,"Gi1/0/9",131,"Fa0/1",0,1],[7,"Gi1/0/9",131,"Fa0/2",0,1],[6,"Gi1/0/10",132,"Fa0/1",0,1],[7,"Gi1/0/10",132,"Fa0/2",0,1],[131,"Fa0/3",133,"Fa0",0,1],[131,"Fa0/4",135,"Port 0",0,1],[132,"Fa0/3",134,"Fa0",0,1],[132,"Fa0/4",136,"Port 0",0,1],[24,"Fa0/7",137,"Port 0",0,1],[23,"Fa0/7",138,"Port 0",0,1],[35,"Fa0",25,"Fa0/9",0,1],[98,"Fa0",25,"Fa0/10",0,1],[46,"Fa0",8,"Fa0/9",0,1],[68,"Fa0",8,"Fa0/10",0,1],[70,"Fa0",8,"Fa0/11",0,1],[106,"Fa0",8,"Fa0/12",0,1],[2,"Gi1/0/23",3,"Gi1/0/23",1,1],[4,"Gi1/0/23",5,"Gi1/0/23",1,1],[6,"Gi1/0/23",7,"Gi1/0/23",1,1],[140,"Port 0",24,"Fa0/3",0,1],[139,"Port 0",22,"Fa0/6",0,1],[141,"Port 0",15,"Fa0/3",0,1],[142,"Port 0",20,"Fa0/3",0,1],[145,"Gi0",22,"Gi0/1",0,1],[146,"Gi0",14,"Gi0/1",0,1],[147,"Gi0",17,"Gi0/1",0,1],[26,"Gi0/0/2",1,"Gi1/0/8",0,1],[2,"Gi1/0/11",6,"Gi1/0/13",0,1],[8,"Fa0/23",2,"Gi1/0/14",0,1],[8,"Fa0/24",3,"Gi1/0/14",0,1],[18,"Fa0/23",4,"Gi1/0/15",0,1],[18,"Fa0/24",5,"Gi1/0/15",0,1],[21,"Fa0/23",6,"Gi1/0/20",0,1],[21,"Fa0/24",7,"Gi1/0/20",0,1],[2,"Gi1/0/12",6,"Gi1/0/12",0,1],[3,"Gi1/0/12",7,"Gi1/0/12",0,1],[4,"Gi1/0/14",6,"Gi1/0/11",0,1],[5,"Gi1/0/14",7,"Gi1/0/11",0,1],[38,"Wi0",112,"Port 1",2,1],[39,"Wi0",113,"Port 1",2,1],[40,"Wi0",114,"Port 1",2,1],[41,"Wi0",127,"Port 1",2,1],[42,"Wi0",115,"Port 1",2,1],[43,"Wi0",116,"Port 1",2,1],[44,"Wi0",137,"Port 1",2,1],[45,"Wi0",120,"Port 1",2,1]],"OB":[[18,20,1304,626,"B05 COLLEGE B","blue"],[1348,20,846,626,"CORE | DIST | SERVICES","indigo"],[18,672,1268,608,"B01 BLUE (ADMIN)","sky"],[1312,672,558,608,"B04 COLLEGE A","teal"],[1896,672,832,608,"B06 JHS / SHS","amber"],[18,1306,994,456,"B02 GS / JHS / SHS","emerald"],[1038,1306,1690,456,"GYM / CHAPEL / FAC","rose"]],"IB":[[32,58,904,280],[950,58,358,280],[32,352,448,280],[494,352,368,280],[876,352,432,280],[32,710,1240,271],[32,995,482,271],[528,995,482,271],[1024,995,248,271],[1326,710,530,271],[1326,995,258,271],[1598,995,258,271],[1910,710,444,271],[2368,710,346,271],[1910,995,395,271],[2319,995,395,271],[32,1344,466,404],[512,1344,240,404],[766,1344,232,404],[1052,1344,438,404],[1504,1344,428,404],[1946,1344,532,404],[2492,1344,222,404]],"N":[[32,30,"B05 COLLEGE B"],[44,66,"F1 NURS-GUID-PREF"],[962,66,"F2 SHARED"],[44,360,"NETLAB 1/10 ISOLATED"],[506,360,"F3 DRAFT-RM9"],[888,360,"F2 COMLABS 1-3"],[1362,30,"CORE | DIST | SERVICES"],[32,682,"B01 BLUE (ADMIN)"],[44,718,"F1 OFFICES (CASH-ACCT-HR-EXEC)"],[44,1003,"F4 SPCH-CONF-NURS"],[540,1003,"F3 IT-COMLAB"],[1036,1003,"F2 LIBRARY"],[1326,682,"B04 COLLEGE A"],[1338,718,"F1 DEPTS-NSTP"],[1338,1003,"F2 ROOMS (7)"],[1610,1003,"F3 ROOMS (7)"],[1910,682,"B06 JHS / SHS"],[1922,718,"F1 PRIN-PRINT-RM8"],[2380,718,"F2 ROOMS (10)"],[1922,1003,"F3 ROOMS"],[2331,1003,"F4 ROOMS"],[32,1316,"B02 GS / JHS / SHS"],[44,1352,"F1 KIND-LAB-ROBO"],[524,1352,"F2 ROOMS (5)"],[778,1352,"F3 ROOMS (5)"],[1052,1316,"GYM / CHAPEL / FAC"],[1064,1352,"B03 GYM"],[1516,1352,"B07 CHAPEL"],[1958,1352,"CENTRES (4)"],[2504,1352,"GUARD CCTV"]],"CLOUD":[2248,46,480,392,"WAN / INTERNET CLOUD"]};
+
+const CISCO_SVGS = {
+  core: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="cTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#1d4ed8"/></linearGradient><linearGradient id="cFrt" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1e40af"/><stop offset="100%" stop-color="#0f2557"/></linearGradient><linearGradient id="cSid" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f2557"/><stop offset="100%" stop-color="#081433"/></linearGradient></defs><polygon points="10,16 20,8 56,8 46,16" fill="url(#cTop)" stroke="#e0f2fe" stroke-width="1.2" stroke-linejoin="round"/><polygon points="10,16 46,16 46,54 10,54" fill="url(#cFrt)" stroke="#93c5fd" stroke-width="1.2" stroke-linejoin="round"/><polygon points="46,16 56,8 56,46 46,54" fill="url(#cSid)" stroke="#60a5fa" stroke-width="1.2" stroke-linejoin="round"/><polygon points="16,13 21,9.5 49,9.5 44,13" fill="#fbbf24" opacity="0.9"/><circle cx="28" cy="35" r="7" fill="none" stroke="#ffffff" stroke-width="2.4"/><g stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"><line x1="28" y1="20" x2="28" y2="27"/><polyline points="24.5,23.5 28,19.5 31.5,23.5" fill="none"/><line x1="28" y1="43" x2="28" y2="50"/><polyline points="24.5,46.5 28,50.5 31.5,46.5" fill="none"/><line x1="13" y1="35" x2="20" y2="35"/><polyline points="16.5,31.5 12.5,35 16.5,38.5" fill="none"/><line x1="36" y1="35" x2="43" y2="35"/><polyline points="39.5,31.5 43.5,35 39.5,38.5" fill="none"/><line x1="18" y1="25" x2="22.5" y2="29.5"/><line x1="38" y1="25" x2="33.5" y2="29.5"/><line x1="18" y1="45" x2="22.5" y2="40.5"/><line x1="38" y1="45" x2="33.5" y2="40.5"/></g></svg>`,
+  dsw: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="dTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#4cc9f0"/><stop offset="100%" stop-color="#049fd9"/></linearGradient><linearGradient id="dFrt" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0b7cb5"/><stop offset="100%" stop-color="#044b73"/></linearGradient><linearGradient id="dSid" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#044b73"/><stop offset="100%" stop-color="#022c46"/></linearGradient></defs><polygon points="10,17 20,9 56,9 46,17" fill="url(#dTop)" stroke="#e0f2fe" stroke-width="1.2" stroke-linejoin="round"/><polygon points="10,17 46,17 46,54 10,54" fill="url(#dFrt)" stroke="#7dd3fc" stroke-width="1.2" stroke-linejoin="round"/><polygon points="46,17 56,9 56,46 46,54" fill="url(#dSid)" stroke="#38bdf8" stroke-width="1.2" stroke-linejoin="round"/><circle cx="28" cy="35.5" r="6.8" fill="none" stroke="#ffffff" stroke-width="2.3"/><g stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"><line x1="28" y1="21" x2="28" y2="28"/><polyline points="24.5,24.5 28,20.5 31.5,24.5" fill="none"/><line x1="28" y1="43" x2="28" y2="50"/><polyline points="24.5,46.5 28,50.5 31.5,46.5" fill="none"/><line x1="13.5" y1="35.5" x2="20.5" y2="35.5"/><polyline points="17,32 13,35.5 17,39" fill="none"/><line x1="35.5" y1="35.5" x2="42.5" y2="35.5"/><polyline points="39,32 43,35.5 39,39" fill="none"/></g></svg>`,
+  asw: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="sTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#0284c7"/></linearGradient><linearGradient id="sFrt" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0369a1"/><stop offset="100%" stop-color="#0c4a6e"/></linearGradient><linearGradient id="sSid" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#075985"/><stop offset="100%" stop-color="#082f49"/></linearGradient></defs><polygon points="4,30 16,17 60,17 48,30" fill="url(#sTop)" stroke="#e0f2fe" stroke-width="1.2" stroke-linejoin="round"/><polygon points="4,30 48,30 48,46 4,46" fill="url(#sFrt)" stroke="#7dd3fc" stroke-width="1.2" stroke-linejoin="round"/><polygon points="48,30 60,17 60,33 48,46" fill="url(#sSid)" stroke="#38bdf8" stroke-width="1.2" stroke-linejoin="round"/><g stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><line x1="17" y1="21.5" x2="31" y2="21.5"/><polyline points="27.5,19 31.5,21.5 27.5,24"/><line x1="33" y1="26" x2="47" y2="26"/><polyline points="43.5,23.5 47.5,26 43.5,28.5"/><line x1="47" y1="21.5" x2="35" y2="21.5"/><polyline points="38.5,19 34.5,21.5 38.5,24"/><line x1="29" y1="26" x2="15" y2="26"/><polyline points="18.5,23.5 14.5,26 18.5,28.5"/></g><g fill="#4ade80"><rect x="8" y="36" width="3" height="3" rx="0.6"/><rect x="13" y="36" width="3" height="3" rx="0.6"/><rect x="18" y="36" width="3" height="3" rx="0.6"/><rect x="23" y="36" width="3" height="3" rx="0.6"/><rect x="28" y="36" width="3" height="3" rx="0.6"/><rect x="33" y="36" width="3" height="3" rx="0.6"/></g><circle cx="42" cy="37.5" r="2" fill="#38bdf8"/></svg>`,
+  router: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="rSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#035388"/><stop offset="45%" stop-color="#0b87c4"/><stop offset="100%" stop-color="#023859"/></linearGradient><linearGradient id="rTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#56ccf2"/><stop offset="100%" stop-color="#0487c7"/></linearGradient></defs><path d="M6,26 L6,42 A26,13 0 0,0 58,42 L58,26 Z" fill="url(#rSide)" stroke="#7dd3fc" stroke-width="1.2"/><ellipse cx="32" cy="26" rx="26" ry="13" fill="url(#rTop)" stroke="#e0f2fe" stroke-width="1.3"/><g stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"><line x1="17" y1="20" x2="27" y2="24"/><polyline points="22,24.8 27.5,24.2 25.5,20.5"/><line x1="47" y1="32" x2="37" y2="28"/><polyline points="42,27.2 36.5,27.8 38.5,31.5"/><line x1="36" y1="23.5" x2="46" y2="19.5"/><polyline points="41,18.7 46.5,19.3 44.5,23"/><line x1="28" y1="28.5" x2="18" y2="32.5"/><polyline points="23,33.3 17.5,32.7 19.5,29"/></g></svg>`,
+  wlc: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="wTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#0369a1"/></linearGradient><linearGradient id="wFrt" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0c4a6e"/><stop offset="100%" stop-color="#082f49"/></linearGradient></defs><polygon points="5,34 15,23 59,23 49,34" fill="url(#wTop)" stroke="#bae6fd" stroke-width="1.2" stroke-linejoin="round"/><polygon points="5,34 49,34 49,50 5,50" fill="url(#wFrt)" stroke="#7dd3fc" stroke-width="1.2" stroke-linejoin="round"/><polygon points="49,34 59,23 59,39 49,50" fill="#06253b" stroke="#38bdf8" stroke-width="1.2" stroke-linejoin="round"/><g fill="none" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round"><circle cx="32" cy="18" r="2.2" fill="#fbbf24"/><path d="M25,13 A9,9 0 0,1 39,13"/><path d="M20,9 A16,16 0 0,1 44,9"/></g><text x="11" y="45" fill="#7dd3fc" font-family="ui-sans-serif,sans-serif" font-size="8.5" font-weight="700">WLC</text><circle cx="38" cy="42" r="2" fill="#4ade80"/><circle cx="44" cy="42" r="2" fill="#fbbf24"/></svg>`,
+  ap: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><line x1="18" y1="30" x2="16" y2="10" stroke="#334155" stroke-width="3" stroke-linecap="round"/><line x1="46" y1="30" x2="48" y2="10" stroke="#334155" stroke-width="3" stroke-linecap="round"/><circle cx="16" cy="9" r="2" fill="#10b981"/><circle cx="48" cy="9" r="2" fill="#10b981"/><g fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round"><path d="M25,16 A10,10 0 0,1 39,16"/><path d="M21,11 A16,16 0 0,1 43,11"/></g><polygon points="8,35 16,27 56,27 48,35" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.2" stroke-linejoin="round"/><polygon points="8,35 48,35 48,49 8,49" fill="#0ea5e9" stroke="#0369a1" stroke-width="1.2" stroke-linejoin="round"/><polygon points="48,35 56,27 56,41 48,49" fill="#0369a1" stroke="#0c4a6e" stroke-width="1.2" stroke-linejoin="round"/><circle cx="16" cy="42" r="2" fill="#4ade80"/><circle cx="23" cy="42" r="2" fill="#ffffff"/><circle cx="30" cy="42" r="2" fill="#bae6fd"/></svg>`,
+  lap: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"><path d="M24,16 A11,11 0 0,1 40,16"/><path d="M19,11 A18,18 0 0,1 45,11"/></g><ellipse cx="32" cy="42" rx="23" ry="11" fill="#cbd5e1" stroke="#64748b" stroke-width="1.2"/><ellipse cx="32" cy="36" rx="22" ry="11" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/><ellipse cx="32" cy="36" rx="9" ry="4.5" fill="none" stroke="#0ea5e9" stroke-width="2.5"/><circle cx="32" cy="36" r="2.2" fill="#10b981"/></svg>`,
+  server: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="svF" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#475569"/><stop offset="100%" stop-color="#1e293b"/></linearGradient></defs><polygon points="15,12 27,6 49,6 37,12" fill="#94a3b8" stroke="#cbd5e1" stroke-width="1.1" stroke-linejoin="round"/><polygon points="15,12 37,12 37,58 15,58" fill="url(#svF)" stroke="#64748b" stroke-width="1.2" stroke-linejoin="round"/><polygon points="37,12 49,6 49,52 37,58" fill="#0f172a" stroke="#475569" stroke-width="1.2" stroke-linejoin="round"/><rect x="18.5" y="16" width="15" height="5" rx="1" fill="#0f172a" stroke="#64748b" stroke-width="0.8"/><rect x="18.5" y="24" width="15" height="5" rx="1" fill="#0f172a" stroke="#64748b" stroke-width="0.8"/><rect x="18.5" y="32" width="15" height="5" rx="1" fill="#0f172a" stroke="#64748b" stroke-width="0.8"/><circle cx="31" cy="18.5" r="1.4" fill="#4ade80"/><circle cx="31" cy="26.5" r="1.4" fill="#38bdf8"/><circle cx="31" cy="34.5" r="1.4" fill="#4ade80"/><line x1="19" y1="44" x2="33" y2="44" stroke="#64748b" stroke-width="1.5"/><line x1="19" y1="48" x2="33" y2="48" stroke="#64748b" stroke-width="1.5"/><line x1="19" y1="52" x2="33" y2="52" stroke="#64748b" stroke-width="1.5"/></svg>`,
+  pc: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="pcScr" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#1d4ed8"/></linearGradient></defs><rect x="10" y="9" width="44" height="31" rx="3.5" fill="#334155" stroke="#94a3b8" stroke-width="1.4"/><rect x="14" y="13" width="36" height="23" rx="1.5" fill="url(#pcScr)"/><path d="M14,28 L28,13 L36,13 L14,35 Z" fill="#ffffff" opacity="0.16"/><rect x="27" y="40" width="10" height="6" fill="#64748b"/><rect x="12" y="46" width="40" height="9" rx="2" fill="#475569" stroke="#94a3b8" stroke-width="1.2"/><circle cx="46" cy="50.5" r="1.8" fill="#4ade80"/><rect x="16" y="49.5" width="16" height="2" rx="1" fill="#1e293b"/></svg>`,
+  laptop: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="lpScr" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#2dd4bf"/><stop offset="100%" stop-color="#0284c7"/></linearGradient></defs><rect x="12" y="12" width="40" height="27" rx="3" fill="#1e293b" stroke="#94a3b8" stroke-width="1.4"/><rect x="15.5" y="15.5" width="33" height="20" rx="1" fill="url(#lpScr)"/><polygon points="10,40 54,40 60,51 4,51" fill="#64748b" stroke="#cbd5e1" stroke-width="1.2" stroke-linejoin="round"/><polygon points="15,43 49,43 52,47.5 12,47.5" fill="#1e293b"/><rect x="27" y="48.5" width="10" height="1.8" rx="0.8" fill="#cbd5e1"/></svg>`,
+  printer: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="17" y="8" width="30" height="18" rx="1.5" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.3"/><line x1="22" y1="14" x2="42" y2="14" stroke="#94a3b8" stroke-width="1.5"/><line x1="22" y1="19" x2="38" y2="19" stroke="#cbd5e1" stroke-width="1.5"/><rect x="8" y="24" width="48" height="22" rx="4" fill="#475569" stroke="#cbd5e1" stroke-width="1.3"/><rect x="16" y="38" width="32" height="16" rx="1.5" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.2"/><line x1="21" y1="44" x2="43" y2="44" stroke="#94a3b8" stroke-width="1.5"/><line x1="21" y1="49" x2="37" y2="49" stroke="#cbd5e1" stroke-width="1.5"/><circle cx="49" cy="30" r="2.2" fill="#4ade80"/></svg>`,
+  tv: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="tvS" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f97316"/><stop offset="55%" stop-color="#ea580c"/><stop offset="100%" stop-color="#7c2d12"/></linearGradient></defs><rect x="6" y="13" width="52" height="32" rx="3" fill="#0f172a" stroke="#94a3b8" stroke-width="1.5"/><rect x="9.5" y="16.5" width="45" height="25" rx="1.2" fill="url(#tvS)"/><text x="32" y="32" text-anchor="middle" fill="#ffffff" font-family="ui-sans-serif,sans-serif" font-size="11" font-weight="700">TV</text><rect x="28" y="45" width="8" height="5" fill="#64748b"/><rect x="18" y="50" width="28" height="3.5" rx="1.5" fill="#94a3b8"/></svg>`,
+  cam: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="22" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/><circle cx="32" cy="32" r="14" fill="#0f172a" stroke="#475569" stroke-width="1.5"/><circle cx="32" cy="32" r="7.5" fill="#1e3a8a" stroke="#38bdf8" stroke-width="1.5"/><circle cx="29" cy="29" r="2.4" fill="#e0f2fe"/><circle cx="44" cy="20" r="3" fill="#ef4444"/></svg>`
+};
+
+const SPRITE_URLS = {}, SPRITES = {};
+for (const [k, svg] of Object.entries(CISCO_SVGS)) {
+  const url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  SPRITE_URLS[k] = url;
+  const img = new Image(); img.src = url; SPRITES[k] = img;
+}
+
+function classifyDevice(name, model) {
+  if (model === '3650-24PS') return name.includes('CORE') ? 'core' : 'dsw';
+  if (model === '2960-24TT') return 'asw';
+  if (model === 'ISR4331' || model === '2911') return 'router';
+  if (model === 'WLC-3504') return 'wlc';
+  if (model === 'LAP-PT') return 'lap';
+  if (model === 'AccessPoint-PT') return 'ap';
+  if (model === 'Server-PT') return 'server';
+  if (model === 'Laptop-PT') return 'laptop';
+  if (model === 'Printer-PT') return 'printer';
+  if (model === 'WiredEndDevice-PT') return name.includes('CAM') ? 'cam' : 'tv';
+  return 'pc';
+}
+
+const KIND_COLOR = {
+  core:'#6366f1', dsw:'#0ea5e9', asw:'#06b6d4', router:'#0284c7', wlc:'#f59e0b',
+  ap:'#10b981', lap:'#38bdf8', server:'#64748b', pc:'#3b82f6', laptop:'#14b8a6',
+  printer:'#94a3b8', tv:'#f97316', cam:'#ef4444'
+};
+const KIND_SIZE = {
+  core: 118, dsw: 110, router: 110, wlc: 104, asw: 98,
+  server: 92, lap: 88, ap: 88, pc: 84, laptop: 84, printer: 84, tv: 80, cam: 78
+};
+const FILTER_GROUPS = [
+  { id:'core', label:'Core 3650', kinds:['core'] },
+  { id:'dsw', label:'DSW 3650', kinds:['dsw'] },
+  { id:'asw', label:'ASW 2960', kinds:['asw'] },
+  { id:'router', label:'ISR / 2911', kinds:['router'] },
+  { id:'wlc', label:'WLC-3504', kinds:['wlc'] },
+  { id:'ap', label:'AP / LAP', kinds:['ap','lap'] },
+  { id:'server', label:'Servers', kinds:['server'] },
+  { id:'pc', label:'PC / Laptop', kinds:['pc','laptop'] },
+  { id:'printer', label:'Printers', kinds:['printer'] },
+  { id:'tv', label:'TV / CAM', kinds:['tv','cam'] }
+];
+
+const nodes = RAW.D.map((d, id) => {
+  const model = RAW.M[d[1]], kind = classifyDevice(d[0], model);
+  const hx = d[2], hy = d[3], sz = KIND_SIZE[kind] || 26;
+  return {
+    id, name: d[0], model, kind, color: KIND_COLOR[kind], size: sz, r: sz * 0.45,
+    homeX: hx, homeY: hy, targetX: hx, targetY: hy, x: hx, y: hy, vx: 0, vy: 0, springing: false, dragTether: false,
+    zone: RAW.Z[d[4]], vlan: d[5], ips: d[6], ipTotal: d[7], adj: []
+  };
+});
+
+const pairBuckets = new Map();
+const links = RAW.L.map((l, idx) => {
+  const a = l[0], b = l[2], key = a < b ? `${a}-${b}` : `${b}-${a}`;
+  if (!pairBuckets.has(key)) pairBuckets.set(key, []);
+  const arr = pairBuckets.get(key);
+  const linkObj = { id: idx, a, pa: l[1], b, pb: l[3], cable: l[4], up: !!l[5], slot: arr.length, totalInPair: 1 };
+  arr.push(linkObj);
+  return linkObj;
+});
+for (const arr of pairBuckets.values()) for (const l of arr) l.totalInPair = arr.length;
+for (const l of links) {
+  nodes[l.a].adj.push({ link: l, peer: l.b, localPort: l.pa, remotePort: l.pb });
+  nodes[l.b].adj.push({ link: l, peer: l.a, localPort: l.pb, remotePort: l.pa });
+}
+
+let activeFilterKinds = null, activeVlanFilter = null;
+const filterBar = document.getElementById('deviceFilterBar');
+function renderFilterBar() {
+  filterBar.innerHTML = FILTER_GROUPS.map(g => {
+    const cnt = nodes.filter(n => g.kinds.includes(n.kind)).length;
+    const isSel = activeFilterKinds && g.kinds.every(k => activeFilterKinds.includes(k));
+    return `<button data-fg="${g.id}" class="fg-btn ${isSel ? 'active' : ''}"><img src="${SPRITE_URLS[g.id] || SPRITE_URLS.pc}" alt="" /><span>${g.label}</span><span class="mono" style="font-size:10px;opacity:0.75">(${cnt})</span></button>`;
+  }).join('');
+}
+filterBar.addEventListener('click', ev => {
+  const btn = ev.target.closest('button[data-fg]'); if (!btn) return;
+  const g = FILTER_GROUPS.find(x => x.id === btn.dataset.fg); if (!g) return;
+  activeFilterKinds = (activeFilterKinds && g.kinds.every(k => activeFilterKinds.includes(k))) ? null : g.kinds;
+  if (activeFilterKinds && pinnedId !== null) unfocusDevice(true);
+  renderFilterBar();
+});
+renderFilterBar();
+
+const canvas = document.getElementById('netCanvas'), ctx = canvas.getContext('2d');
+const wrap = document.getElementById('stageWrap'), zoomLabel = document.getElementById('zoomLabel');
+
+
+// Precompute zone membership for O(1) per-frame opacity reduction of not-focused groups
+const IB_ZONE = RAW.IB.map(([ix, iy, iw, ih]) => {
+  const cx = ix + iw * 0.5, cy = iy + ih * 0.5;
+  const ob = RAW.OB.find(([ox, oy, ow, oh]) => cx >= ox && cx <= ox + ow && cy >= oy && cy <= oy + oh);
+  return ob ? ob[4] : '';
+});
+const N_ZONE = RAW.N.map(([nx, ny]) => {
+  const ob = RAW.OB.find(([ox, oy, ow, oh]) => nx >= ox - 4 && nx <= ox + ow + 4 && ny >= oy - 4 && ny <= oy + oh + 4);
+  return ob ? ob[4] : '';
+});
+
+const WORLD = { minX: 0, minY: 0, maxX: 2746, maxY: 1782 };
+const cam = { x: 0, y: 0, scale: 1 };
+const camSpring = { active: false, cx: 0, cy: 0, ls: 0, vcx: 0, vcy: 0, vls: 0, tcx: 0, tcy: 0, tls: 0 };
+let savedCam = null;
+let dpr = Math.min(window.devicePixelRatio || 1, 2), viewW = 1000, viewH = 700;
+const HOVER_DELAY_MS = 500;
+let hoveredId = null, hoverCandidateId = null, hoverStartTime = 0, hoverTimer = null, pinnedId = null, gatheredIds = new Set(), grandchildIds = new Set(), focusOrbit = { rx: 0, ry: 0, rx2: 0, ry2: 0 }, searchMatches = new Set();
+let dragNode = null, dragOffsetX = 0, dragOffsetY = 0, dragMoved = false, pointerDownX = 0, pointerDownY = 0;
+let isPanning = false, panStartX = 0, panStartY = 0, camStartX = 0, camStartY = 0;
+let cableMode = 'dim', showZones = true, springEnabled = true;
+
+let themePref = null, cachedTheme = null;
+function computeThemeColors() {
+  const cs = getComputedStyle(document.documentElement);
+  const isLight = themePref === 'light' ? true : (themePref === 'dark' ? false : !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches));
+  return {
+    isLight,
+    bg: cs.getPropertyValue('--bg').trim() || (isLight ? '#f8fafc' : '#0b1120'),
+    fg: cs.getPropertyValue('--fg').trim() || (isLight ? '#0f172a' : '#f1f5f9'),
+    muted: cs.getPropertyValue('--muted').trim() || (isLight ? '#64748b' : '#94a3b8'),
+    border: cs.getPropertyValue('--border').trim() || (isLight ? '#cbd5e1' : '#26334a')
+  };
+}
+function updateThemeButton() {
+  const ic = document.getElementById('themeIcon'), lb = document.getElementById('themeLabel');
+  if (!ic || !lb || !cachedTheme) return;
+  ic.textContent = cachedTheme.isLight ? '🌙' : '☀️';
+  lb.textContent = cachedTheme.isLight ? 'Dark' : 'Light';
+}
+function applyTheme(mode) {
+  themePref = mode;
+  if (mode) document.documentElement.setAttribute('data-theme', mode);
+  else document.documentElement.removeAttribute('data-theme');
+  try { if (mode) localStorage.setItem('sic_canvas_theme', mode); else localStorage.removeItem('sic_canvas_theme'); } catch (_) {}
+  cachedTheme = computeThemeColors();
+  updateThemeButton();
+}
+function getThemeColors() {
+  if (!cachedTheme) { cachedTheme = computeThemeColors(); updateThemeButton(); }
+  return cachedTheme;
+}
+try {
+  const savedTheme = localStorage.getItem('sic_canvas_theme');
+  if (savedTheme === 'dark' || savedTheme === 'light') applyTheme(savedTheme);
+  else { cachedTheme = computeThemeColors(); updateThemeButton(); }
+} catch (_) { cachedTheme = computeThemeColors(); updateThemeButton(); }
+document.getElementById('btnTheme').addEventListener('click', () => applyTheme(getThemeColors().isLight ? 'dark' : 'light'));
+if (window.matchMedia) {
+  const mq = window.matchMedia('(prefers-color-scheme: light)');
+  if (mq.addEventListener) mq.addEventListener('change', () => { if (!themePref) { cachedTheme = computeThemeColors(); updateThemeButton(); } });
+}
+
+function getFitCam() {
+  const padTop = 22, padSide = 24, padBot = 68, ww = WORLD.maxX - WORLD.minX, wh = WORLD.maxY - WORLD.minY;
+  const scale = Math.max(0.14, Math.min(2.2, Math.min((viewW - padSide * 2) / ww, (viewH - padTop - padBot) / wh)));
+  return { cx: WORLD.minX + ww * 0.5, cy: WORLD.minY + wh * 0.5 + (padBot - padTop) * 0.5 / scale, scale };
+}
+
+function getCamState() {
+  return { cx: (viewW * 0.5 - cam.x) / cam.scale, cy: (viewH * 0.5 - cam.y) / cam.scale, scale: cam.scale };
+}
+
+function applyCamState(cx, cy, scale) {
+  cam.scale = Math.max(0.12, Math.min(4.0, scale));
+  cam.x = viewW * 0.5 - cx * cam.scale;
+  cam.y = viewH * 0.5 - cy * cam.scale;
+  zoomLabel.textContent = Math.round(cam.scale * 100) + '%';
+}
+
+function springCameraTo(tcx, tcy, tscale) {
+  const cur = getCamState();
+  if (!camSpring.active) {
+    camSpring.cx = cur.cx; camSpring.cy = cur.cy; camSpring.ls = Math.log(cur.scale);
+    camSpring.vcx = 0; camSpring.vcy = 0; camSpring.vls = 0;
+  }
+  camSpring.tcx = tcx; camSpring.tcy = tcy; camSpring.tls = Math.log(Math.max(0.14, Math.min(3.5, tscale)));
+  camSpring.active = true;
+}
+
+function isNearFit(state) {
+  const fit = getFitCam();
+  return Math.abs(state.scale - fit.scale) < 0.04 && Math.hypot(state.cx - fit.cx, state.cy - fit.cy) < 28;
+}
+
+function fitToView(animate = false) {
+  const fit = getFitCam();
+  if (animate) {
+    releaseGathered();
+    pinnedId = null; savedCam = null;
+    springCameraTo(fit.cx, fit.cy, fit.scale);
+    updateInspector();
+  } else {
+    camSpring.active = false;
+    applyCamState(fit.cx, fit.cy, fit.scale);
+  }
+}
+
+function resize() {
+  const rect = wrap.getBoundingClientRect();
+  const prevState = resize._init ? getCamState() : null;
+  viewW = Math.max(200, rect.width); viewH = Math.max(200, rect.height);
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.round(viewW * dpr); canvas.height = Math.round(viewH * dpr);
+  if (!resize._init) { resize._init = true; fitToView(false); }
+  else if (pinnedId !== null) { const fc = computeFocusCam(nodes[pinnedId]); applyCamState(fc.cx, fc.cy, fc.scale); }
+  else if (prevState) applyCamState(prevState.cx, prevState.cy, prevState.scale);
+}
+
+function screenToWorld(sx, sy) { return { x: (sx - cam.x) / cam.scale, y: (sy - cam.y) / cam.scale }; }
+function worldToScreen(wx, wy) { return { x: wx * cam.scale + cam.x, y: wy * cam.scale + cam.y }; }
+function distSq(x1, y1, x2, y2) { const dx = x1 - x2, dy = y1 - y2; return dx * dx + dy * dy; }
+function getActiveId() { return dragNode ? dragNode.id : (pinnedId !== null ? pinnedId : hoveredId); }
+
+function hitTestNode(wx, wy) {
+  const active = getActiveId();
+  if (dragNode && distSq(wx, wy, dragNode.x, dragNode.y) <= (dragNode.r + 6) ** 2) return dragNode;
+  if (active !== null && distSq(wx, wy, nodes[active].x, nodes[active].y) <= (nodes[active].r + 6) ** 2) return nodes[active];
+  for (const id of gatheredIds) {
+    const n = nodes[id];
+    if (distSq(wx, wy, n.x, n.y) <= (n.r + 6) ** 2) return n;
+  }
+  for (const id of grandchildIds) {
+    const n = nodes[id];
+    if (distSq(wx, wy, n.x, n.y) <= (n.r + 5) ** 2) return n;
+  }
+  for (let i = nodes.length - 1; i >= 0; i--) {
+    const n = nodes[i];
+    if (distSq(wx, wy, n.x, n.y) <= (n.r + 5) ** 2) return n;
+  }
+  return null;
+}
+
+function stepPhysics(dt) {
+  const sub = dt > 0.02 ? 2 : 1, h = dt / sub, k = 185, damp = 17.8;
+  for (let s = 0; s < sub; s++) {
+    for (let i = 0; i < nodes.length; i++) {
+      const n = nodes[i];
+      if (!n.springing || n === dragNode) continue;
+      const dx = n.targetX - n.x, dy = n.targetY - n.y;
+      n.vx += (dx * k - n.vx * damp) * h; n.vy += (dy * k - n.vy * damp) * h;
+      n.x += n.vx * h; n.y += n.vy * h;
+      if (dx * dx + dy * dy < 0.08 && n.vx * n.vx + n.vy * n.vy < 0.25) {
+        n.x = n.targetX; n.y = n.targetY; n.vx = 0; n.vy = 0; n.springing = false; n.dragTether = false;
+      }
+    }
+    if (camSpring.active) {
+      const ck = 145, cdamp = 17.2;
+      const dx = camSpring.tcx - camSpring.cx, dy = camSpring.tcy - camSpring.cy, dls = camSpring.tls - camSpring.ls;
+      camSpring.vcx += (dx * ck - camSpring.vcx * cdamp) * h;
+      camSpring.vcy += (dy * ck - camSpring.vcy * cdamp) * h;
+      camSpring.vls += (dls * ck - camSpring.vls * cdamp) * h;
+      camSpring.cx += camSpring.vcx * h; camSpring.cy += camSpring.vcy * h; camSpring.ls += camSpring.vls * h;
+      applyCamState(camSpring.cx, camSpring.cy, Math.exp(camSpring.ls));
+      if (dx * dx + dy * dy < 0.05 && Math.abs(dls) < 0.0008 && camSpring.vcx * camSpring.vcx + camSpring.vcy * camSpring.vcy < 0.25 && Math.abs(camSpring.vls) < 0.002) {
+        applyCamState(camSpring.tcx, camSpring.tcy, Math.exp(camSpring.tls));
+        camSpring.vcx = camSpring.vcy = camSpring.vls = 0; camSpring.active = false;
+      }
+    }
+  }
+}
+
+function linkControlPoint(l, na, nb) {
+  const mx = (na.x + nb.x) * 0.5, my = (na.y + nb.y) * 0.5;
+  if (l.totalInPair <= 1) return { cx: mx, cy: my, curved: false };
+  const dx = nb.x - na.x, dy = nb.y - na.y, len = Math.hypot(dx, dy) || 1;
+  const offset = (l.slot - (l.totalInPair - 1) / 2) * 44;
+  return { cx: mx + (-dy / len) * offset, cy: my + (dx / len) * offset, curved: true };
+}
+function quadPoint(t, x0, y0, cx, cy, x1, y1) { const u = 1 - t; return { x: u*u*x0 + 2*u*t*cx + t*t*x1, y: u*u*y0 + 2*u*t*cy + t*t*y1 }; }
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath(); ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y); ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r); ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h); ctx.lineTo(x+r,y+h);
+  ctx.quadraticCurveTo(x,y+h,x,y+h-r); ctx.lineTo(x,y+r); ctx.quadraticCurveTo(x,y,x+r,y); ctx.closePath();
+}
+
+
+function traceCloudPath(ctx, x, y, w, h) {
+  const px = u => x + u * w, py = v => y + v * h;
+  ctx.beginPath();
+  ctx.moveTo(px(0.21), py(0.84));
+  ctx.bezierCurveTo(px(0.02), py(0.84), px(0.00), py(0.55), px(0.14), py(0.47));
+  ctx.bezierCurveTo(px(0.10), py(0.24), px(0.30), py(0.14), px(0.42), py(0.22));
+  ctx.bezierCurveTo(px(0.49), py(0.02), px(0.75), py(0.03), px(0.78), py(0.25));
+  ctx.bezierCurveTo(px(0.96), py(0.26), px(1.03), py(0.54), px(0.89), py(0.68));
+  ctx.bezierCurveTo(px(0.96), py(0.83), px(0.81), py(0.91), px(0.67), py(0.86));
+  ctx.bezierCurveTo(px(0.57), py(0.96), px(0.39), py(0.96), px(0.31), py(0.86));
+  ctx.bezierCurveTo(px(0.26), py(0.88), px(0.23), py(0.86), px(0.21), py(0.84));
+  ctx.closePath();
+}
+
+function drawWanCloud(ctx, th) {
+  if (!RAW.CLOUD) return;
+  const [x, y, w, h, title] = RAW.CLOUD;
+  ctx.save();
+  ctx.shadowColor = th.isLight ? 'rgba(14,165,233,0.18)' : 'rgba(56,189,248,0.22)';
+  ctx.shadowBlur = 24;
+  ctx.shadowOffsetY = 6;
+  traceCloudPath(ctx, x, y, w, h);
+  const grad = ctx.createLinearGradient(x, y, x, y + h);
+  if (th.isLight) {
+    grad.addColorStop(0, 'rgba(224,242,254,0.92)');
+    grad.addColorStop(1, 'rgba(186,230,253,0.72)');
+  } else {
+    grad.addColorStop(0, 'rgba(14,165,233,0.22)');
+    grad.addColorStop(1, 'rgba(2,132,199,0.09)');
+  }
+  ctx.fillStyle = grad;
+  ctx.fill();
+  ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+
+  ctx.strokeStyle = th.isLight ? 'rgba(2,132,199,0.72)' : 'rgba(56,189,248,0.75)';
+  ctx.lineWidth = 2.8;
+  ctx.stroke();
+
+  ctx.save();
+  ctx.translate(x + w * 0.5, y + h * 0.5);
+  ctx.scale(0.93, 0.91);
+  ctx.translate(-(x + w * 0.5), -(y + h * 0.5));
+  traceCloudPath(ctx, x, y, w, h);
+  ctx.strokeStyle = th.isLight ? 'rgba(14,165,233,0.34)' : 'rgba(125,211,252,0.28)';
+  ctx.setLineDash([7, 6]);
+  ctx.lineWidth = 1.4;
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.font = '800 15px ui-sans-serif, system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = th.isLight ? '#0369a1' : '#7dd3fc';
+  ctx.fillText('☁  ' + title, x + w * 0.52, y + h * 0.30);
+  ctx.restore();
+}
+
+function drawCiscoDevice(ctx, n, scaleMul = 1, shadow = false) {
+  const img = SPRITES[n.kind] || SPRITES.pc, sz = n.size * scaleMul;
+  ctx.save();
+  if (shadow) { ctx.shadowColor = 'rgba(0,0,0,0.42)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 5; }
+  if (img && img.complete && img.naturalWidth > 0) ctx.drawImage(img, n.x - sz/2, n.y - sz/2, sz, sz);
+  else { ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, Math.PI*2); ctx.fillStyle = n.color; ctx.fill(); }
+  ctx.restore();
+}
+
+const ZONE_TONES = {
+  blue:['rgba(59,130,246,0.06)','rgba(59,130,246,0.35)'], indigo:['rgba(99,102,241,0.07)','rgba(99,102,241,0.40)'],
+  sky:['rgba(14,165,233,0.06)','rgba(14,165,233,0.35)'], teal:['rgba(20,184,166,0.06)','rgba(20,184,166,0.35)'],
+  amber:['rgba(245,158,11,0.06)','rgba(245,158,11,0.38)'], emerald:['rgba(16,185,129,0.06)','rgba(16,185,129,0.35)'],
+  rose:['rgba(244,63,94,0.06)','rgba(244,63,94,0.35)']
+};
+
+let animTime = 0;
+function draw(now) {
+  const dt = Math.min(0.05, (now - (draw._last || now)) / 1000);
+  draw._last = now; animTime += dt; stepPhysics(dt);
+
+  const th = getThemeColors();
+  ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = th.bg; ctx.fillRect(0, 0, viewW, viewH);
+  ctx.translate(cam.x, cam.y); ctx.scale(cam.scale, cam.scale);
+
+  const activeId = getActiveId(), hasFocus = activeId !== null, hasFilter = activeFilterKinds !== null || activeVlanFilter !== null;
+  const connectedNodes = new Set(), connectedLinks = new Set();
+  const grandchildNodes = new Set(), secondaryLinks = new Set();
+  if (hasFocus) {
+    connectedNodes.add(activeId);
+    for (const e of nodes[activeId].adj) { connectedNodes.add(e.peer); connectedLinks.add(e.link.id); }
+    for (const pid of connectedNodes) {
+      if (pid === activeId) continue;
+      for (const e of nodes[pid].adj) {
+        if (!connectedNodes.has(e.peer)) grandchildNodes.add(e.peer);
+      }
+    }
+    for (const l of links) {
+      if (connectedLinks.has(l.id)) continue;
+      const aIn = connectedNodes.has(l.a) || grandchildNodes.has(l.a);
+      const bIn = connectedNodes.has(l.b) || grandchildNodes.has(l.b);
+      if (aIn && bIn) secondaryLinks.add(l.id);
+    }
+  }
+
+  const vMinX = -cam.x / cam.scale - 140, vMaxX = (viewW - cam.x) / cam.scale + 140;
+  const vMinY = -cam.y / cam.scale - 140, vMaxY = (viewH - cam.y) / cam.scale + 140;
+  const focusedZones = new Set();
+  if (hasFocus) {
+    focusedZones.add(nodes[activeId].zone);
+    if (pinnedId === null) for (const id of connectedNodes) focusedZones.add(nodes[id].zone);
+  } else if (hasFilter) {
+    for (const n of nodes) {
+      const okK = !activeFilterKinds || activeFilterKinds.includes(n.kind);
+      const okV = activeVlanFilter === null || n.vlan === activeVlanFilter || n.ips.some(ip => ip.startsWith('Vlan' + activeVlanFilter + ':'));
+      if (okK && okV) focusedZones.add(n.zone);
+    }
+  }
+  const zoneAlpha = (zName) => hasFocus ? (focusedZones.has(zName) ? 0.22 : 0.055) : (hasFilter ? (focusedZones.has(zName) ? 0.88 : 0.14) : 1);
+
+  if (showZones) {
+    ctx.save();
+    for (const [x, y, w, h, zName, tone] of RAW.OB) {
+      if (x + w < vMinX || x > vMaxX || y + h < vMinY || y > vMaxY) continue;
+      ctx.globalAlpha = zoneAlpha(zName);
+      const [fill, stroke] = ZONE_TONES[tone] || ZONE_TONES.blue;
+      roundRect(ctx, x, y, w, h, 14); ctx.fillStyle = fill; ctx.fill(); ctx.strokeStyle = stroke; ctx.lineWidth = 2.2; ctx.stroke();
+    }
+    for (let i = 0; i < RAW.IB.length; i++) {
+      const [x, y, w, h] = RAW.IB[i];
+      if (x + w < vMinX || x > vMaxX || y + h < vMinY || y > vMaxY) continue;
+      ctx.globalAlpha = zoneAlpha(IB_ZONE[i]);
+      roundRect(ctx, x, y, w, h, 9);
+      ctx.strokeStyle = th.isLight ? 'rgba(100,116,139,0.28)' : 'rgba(148,163,184,0.20)'; ctx.lineWidth = 1; ctx.stroke();
+    }
+    ctx.textBaseline = 'top';
+    for (let i = 0; i < RAW.N.length; i++) {
+      const [x, y, txt] = RAW.N[i];
+      if (x + 260 < vMinX || x > vMaxX || y + 30 < vMinY || y > vMaxY) continue;
+      ctx.globalAlpha = zoneAlpha(N_ZONE[i]);
+      const isHeader = RAW.OB.some(ob => ob[4] === txt);
+      ctx.font = isHeader ? '800 15px ui-sans-serif, system-ui, sans-serif' : '700 12px ui-sans-serif, system-ui, sans-serif';
+      ctx.fillStyle = isHeader ? (th.isLight ? '#1e293b' : '#e2e8f0') : th.muted;
+      ctx.fillText(txt, x, y);
+    }
+    ctx.globalAlpha = zoneAlpha('WAN / INTERNET CLOUD');
+    drawWanCloud(ctx, th);
+    ctx.restore();
+  }
+
+  if (cableMode !== 'hover' && pinnedId === null) {
+    ctx.save();
+    const idleAlpha = hasFocus ? 0.018 : (hasFilter ? 0.04 : (cableMode === 'all' ? (th.isLight ? 0.55 : 0.48) : (th.isLight ? 0.24 : 0.20)));
+    for (const l of links) {
+      if (hasFocus && (connectedLinks.has(l.id) || secondaryLinks.has(l.id))) continue;
+      const na = nodes[l.a], nb = nodes[l.b];
+      if ((na.x < vMinX && nb.x < vMinX) || (na.x > vMaxX && nb.x > vMaxX) || (na.y < vMinY && nb.y < vMinY) || (na.y > vMaxY && nb.y > vMaxY)) continue;
+      const cp = linkControlPoint(l, na, nb);
+      ctx.beginPath(); ctx.moveTo(na.x, na.y);
+      if (cp.curved) ctx.quadraticCurveTo(cp.cx, cp.cy, nb.x, nb.y); else ctx.lineTo(nb.x, nb.y);
+      ctx.globalAlpha = idleAlpha;
+      if (l.cable === 2) { ctx.strokeStyle = '#10b981'; ctx.setLineDash([3, 4]); }
+      else if (l.cable === 1) { ctx.strokeStyle = '#f59e0b'; ctx.setLineDash([6, 4]); }
+      else { ctx.strokeStyle = th.isLight ? '#475569' : '#94a3b8'; ctx.setLineDash([]); }
+      ctx.lineWidth = 1.8; ctx.stroke();
+    }
+    ctx.setLineDash([]); ctx.restore();
+  }
+
+  for (const n of nodes) {
+    const isDraggedOrReturning = (n === dragNode && dragMoved) || n.dragTether;
+    if (isDraggedOrReturning && distSq(n.x, n.y, n.targetX, n.targetY) > 1) {
+      ctx.save();
+      const img = SPRITES[n.kind] || SPRITES.pc;
+      ctx.globalAlpha = 0.28;
+      if (img && img.complete && img.naturalWidth > 0) ctx.drawImage(img, n.targetX - n.size/2, n.targetY - n.size/2, n.size, n.size);
+      ctx.beginPath(); ctx.arc(n.targetX, n.targetY, n.r + 2, 0, Math.PI * 2);
+      ctx.strokeStyle = n.color; ctx.globalAlpha = 0.55; ctx.setLineDash([3, 3]); ctx.lineWidth = 1.6; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(n.targetX, n.targetY); ctx.lineTo(n.x, n.y);
+      ctx.globalAlpha = 0.5; ctx.lineWidth = 1.6; ctx.stroke();
+      ctx.restore();
+    } else if ((gatheredIds.has(n.id) || grandchildIds.has(n.id)) && distSq(n.x, n.y, n.homeX, n.homeY) > 4) {
+      ctx.save();
+      ctx.beginPath(); ctx.arc(n.homeX, n.homeY, n.r * 0.72, 0, Math.PI * 2);
+      ctx.strokeStyle = n.color; ctx.globalAlpha = 0.22; ctx.setLineDash([3, 4]); ctx.lineWidth = 1.4; ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  if (pinnedId !== null && focusOrbit.rx > 0 && focusOrbit.ry > 0 && gatheredIds.size >= 2) {
+    const fn = nodes[pinnedId];
+    ctx.save();
+    ctx.beginPath();
+    ctx.ellipse(fn.homeX, fn.homeY, focusOrbit.rx, focusOrbit.ry, 0, 0, Math.PI * 2);
+    ctx.strokeStyle = th.isLight ? 'rgba(2,132,199,0.22)' : 'rgba(56,189,248,0.18)';
+    ctx.setLineDash([7, 9]); ctx.lineWidth = 1.8; ctx.stroke();
+    ctx.restore();
+  }
+
+  if (pinnedId !== null && focusOrbit.rx2 > 0 && focusOrbit.ry2 > 0 && grandchildIds.size >= 2) {
+    const fn = nodes[pinnedId];
+    ctx.save();
+    ctx.beginPath();
+    ctx.ellipse(fn.homeX, fn.homeY, focusOrbit.rx2, focusOrbit.ry2, 0, 0, Math.PI * 2);
+    ctx.strokeStyle = th.isLight ? 'rgba(100,116,139,0.16)' : 'rgba(148,163,184,0.12)';
+    ctx.setLineDash([5, 10]); ctx.lineWidth = 1.4; ctx.stroke();
+    ctx.restore();
+  }
+
+  // Dim secondary wirings (neighbor <-> grandchild, neighbor <-> neighbor, grandchild <-> grandchild)
+  if (hasFocus && secondaryLinks.size > 0) {
+    ctx.save();
+    for (const l of links) {
+      if (!secondaryLinks.has(l.id)) continue;
+      const na = nodes[l.a], nb = nodes[l.b], cp = linkControlPoint(l, na, nb);
+      ctx.beginPath(); ctx.moveTo(na.x, na.y);
+      if (cp.curved) ctx.quadraticCurveTo(cp.cx, cp.cy, nb.x, nb.y); else ctx.lineTo(nb.x, nb.y);
+      ctx.globalAlpha = th.isLight ? 0.30 : 0.25;
+      if (l.cable === 2) { ctx.strokeStyle = '#10b981'; ctx.setLineDash([4, 5]); }
+      else if (l.cable === 1) { ctx.strokeStyle = '#f59e0b'; ctx.setLineDash([7, 5]); }
+      else { ctx.strokeStyle = th.isLight ? '#0284c7' : '#7dd3fc'; ctx.setLineDash([]); }
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    ctx.restore();
+  }
+
+  if (hasFocus) {
+    for (const e of nodes[activeId].adj) {
+      const l = e.link, na = nodes[l.a], nb = nodes[l.b], cp = linkControlPoint(l, na, nb);
+      const col = l.cable === 2 ? '#10b981' : (l.cable === 1 ? '#f59e0b' : '#38bdf8');
+      ctx.save();
+      ctx.beginPath(); ctx.moveTo(na.x, na.y);
+      if (cp.curved) ctx.quadraticCurveTo(cp.cx, cp.cy, nb.x, nb.y); else ctx.lineTo(nb.x, nb.y);
+      ctx.strokeStyle = col; ctx.globalAlpha = 0.28; ctx.lineWidth = 9.5; ctx.stroke();
+      ctx.globalAlpha = 0.96; ctx.lineWidth = 3.4;
+      ctx.setLineDash(l.cable === 2 ? [4, 4] : (l.cable === 1 ? [8, 4] : [])); ctx.stroke();
+      const fromNode = nodes[activeId], toNode = nodes[e.peer];
+      ctx.beginPath(); ctx.moveTo(fromNode.x, fromNode.y);
+      if (cp.curved) ctx.quadraticCurveTo(cp.cx, cp.cy, toNode.x, toNode.y); else ctx.lineTo(toNode.x, toNode.y);
+      ctx.strokeStyle = th.isLight ? '#ffffff' : '#e0f2fe'; ctx.globalAlpha = 0.7;
+      ctx.lineWidth = 1.9; ctx.setLineDash([7, 22]); ctx.lineDashOffset = -animTime * 52; ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  const drawNodeItem = (n, state) => {
+    ctx.save();
+    if (state === 'dim') ctx.globalAlpha = hasFocus ? 0.045 : 0.075;
+    else if (state === 'grandchild') ctx.globalAlpha = (pinnedId !== null && hoveredId === n.id) ? 0.88 : 0.52;
+    const isSearchHit = searchMatches.size > 0 && searchMatches.has(n.id);
+    const isVlanHit = activeVlanFilter !== null && (n.vlan === activeVlanFilter || n.ips.some(ip => ip.startsWith("Vlan" + activeVlanFilter + ":")));
+    const isFilterHit = !hasFocus && hasFilter && ((activeFilterKinds && activeFilterKinds.includes(n.kind)) || isVlanHit);
+    if (isSearchHit || isFilterHit) {
+      ctx.beginPath(); ctx.arc(n.x, n.y, n.r + 7, 0, Math.PI * 2);
+      ctx.fillStyle = isSearchHit ? 'rgba(250,204,21,0.24)' : 'rgba(56,189,248,0.18)'; ctx.fill();
+      ctx.strokeStyle = isSearchHit ? '#eab308' : '#38bdf8'; ctx.lineWidth = 2; ctx.stroke();
+    }
+    if (state === 'active' || state === 'neighbor') {
+      if (state === 'active' && pinnedId === n.id) {
+        const pulse = Math.sin(animTime * 3.4) * 2.5;
+        ctx.beginPath(); ctx.arc(n.x, n.y, n.r + 16 + pulse * 1.4, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(56,189,248,0.42)'; ctx.lineWidth = 1.6; ctx.stroke();
+      }
+      ctx.beginPath(); ctx.arc(n.x, n.y, n.r + (state === 'active' ? 10 : 7), 0, Math.PI * 2);
+      ctx.fillStyle = state === 'active' ? 'rgba(56,189,248,0.22)' : 'rgba(56,189,248,0.12)'; ctx.fill();
+      ctx.strokeStyle = state === 'active' ? '#38bdf8' : n.color; ctx.lineWidth = state === 'active' ? 2.4 : 1.7; ctx.stroke();
+    } else if (state === 'grandchild') {
+      ctx.beginPath(); ctx.arc(n.x, n.y, n.r * 0.84 + 5, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(148,163,184,0.08)'; ctx.fill();
+      ctx.strokeStyle = (pinnedId !== null && hoveredId === n.id) ? '#38bdf8' : n.color;
+      ctx.lineWidth = (pinnedId !== null && hoveredId === n.id) ? 1.8 : 1.2;
+      if (pinnedId !== null && hoveredId === n.id) ctx.setLineDash([3, 3]);
+      ctx.stroke(); ctx.setLineDash([]);
+    } else if (pinnedId !== null && hoveredId === n.id) {
+      ctx.globalAlpha = 0.85;
+      ctx.beginPath(); ctx.arc(n.x, n.y, n.r + 6, 0, Math.PI * 2);
+      ctx.strokeStyle = '#38bdf8'; ctx.setLineDash([3, 3]); ctx.lineWidth = 1.6; ctx.stroke(); ctx.setLineDash([]);
+    }
+
+    if (hoverCandidateId === n.id && hoveredId !== n.id && !dragNode && !isPanning && hoverStartTime > 0) {
+      const elapsed = performance.now() - hoverStartTime;
+      if (elapsed > 60) {
+        const prog = Math.min(1, elapsed / HOVER_DELAY_MS);
+        const fade = Math.min(1, (elapsed - 60) / 90);
+        ctx.save();
+        ctx.globalAlpha = 0.85 * fade;
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, n.r + 8, 0, Math.PI * 2);
+        ctx.strokeStyle = th.isLight ? 'rgba(2,132,199,0.22)' : 'rgba(56,189,248,0.20)';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, n.r + 8, -Math.PI / 2, -Math.PI / 2 + prog * Math.PI * 2);
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 3.2;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+    const scaleMul = (n === dragNode) ? 1.18 : (state === 'active' ? 1.16 : (state === 'neighbor' ? 1.06 : (state === 'grandchild' ? (grandchildIds.size > 22 ? 0.74 : 0.82) : 1)));
+    drawCiscoDevice(ctx, n, scaleMul, state === 'active' || n === dragNode);
+    if (state !== 'dim') {
+      const fs = state === 'active' ? 17 : (state === 'neighbor' ? 15 : (state === 'grandchild' ? 11.5 : 12.5));
+      ctx.font = (state === 'active' || state === 'neighbor' ? '700 ' : '500 ') + fs + 'px ui-sans-serif, system-ui, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      const ly = n.y + (n.size * scaleMul) * 0.5 + 4;
+      const tw = ctx.measureText(n.name).width;
+      roundRect(ctx, n.x - tw/2 - 5, ly - 2, tw + 10, fs + 5, 5);
+      ctx.fillStyle = th.isLight ? 'rgba(255,255,255,0.92)' : 'rgba(15,23,42,0.90)'; ctx.fill();
+      if (state === 'active' || state === 'neighbor' || state === 'grandchild' || isFilterHit) {
+        ctx.strokeStyle = state === 'active' ? '#38bdf8' : th.border; ctx.lineWidth = 1; ctx.stroke();
+      } else {
+        ctx.strokeStyle = th.isLight ? 'rgba(148,163,184,0.35)' : 'rgba(51,65,85,0.55)'; ctx.lineWidth = 0.8; ctx.stroke();
+      }
+      ctx.fillStyle = state === 'active' ? (th.isLight ? '#0369a1' : '#7dd3fc') : th.fg;
+      ctx.fillText(n.name, n.x, ly);
+    }
+    ctx.restore();
+  };
+
+  for (const n of nodes) {
+    if (hasFocus && (connectedNodes.has(n.id) || grandchildNodes.has(n.id))) continue;
+    if (n.x < vMinX || n.x > vMaxX || n.y < vMinY || n.y > vMaxY) continue;
+    const matchesKind = !activeFilterKinds || activeFilterKinds.includes(n.kind);
+    const matchesVlan = activeVlanFilter === null || n.vlan === activeVlanFilter || n.ips.some(ip => ip.startsWith("Vlan" + activeVlanFilter + ":"));
+    const dimmed = hasFocus || (hasFilter && !(matchesKind && matchesVlan));
+    drawNodeItem(n, dimmed ? 'dim' : 'normal');
+  }
+  if (hasFocus) {
+    for (const id of grandchildNodes) drawNodeItem(nodes[id], 'grandchild');
+    for (const id of connectedNodes) if (id !== activeId) drawNodeItem(nodes[id], 'neighbor');
+    drawNodeItem(nodes[activeId], 'active');
+
+    const dense = nodes[activeId].adj.length > 10;
+    ctx.save(); ctx.font = '700 12.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (const e of nodes[activeId].adj) {
+      const l = e.link, na = nodes[l.a], nb = nodes[l.b], cp = linkControlPoint(l, na, nb);
+      if (Math.hypot(nb.x - na.x, nb.y - na.y) < 42) continue;
+      const pts = dense
+        ? [{ t: 0.52, txt: `${e.localPort} ↔ ${e.remotePort}` }]
+        : [{ t: l.a === activeId ? 0.24 : 0.76, txt: e.localPort }, { t: l.a === activeId ? 0.76 : 0.24, txt: e.remotePort }];
+      for (const p of pts) {
+        const pt = cp.curved ? quadPoint(p.t, na.x, na.y, cp.cx, cp.cy, nb.x, nb.y) : { x: na.x + (nb.x - na.x)*p.t, y: na.y + (nb.y - na.y)*p.t };
+        const tw = ctx.measureText(p.txt).width;
+        roundRect(ctx, pt.x - tw/2 - 6, pt.y - 9.5, tw + 12, 19, 5);
+        ctx.fillStyle = th.isLight ? 'rgba(255,255,255,0.94)' : 'rgba(15,23,42,0.94)'; ctx.fill();
+        ctx.strokeStyle = l.cable === 2 ? '#10b981' : (l.cable === 1 ? '#f59e0b' : '#38bdf8'); ctx.lineWidth = 0.9; ctx.stroke();
+        ctx.fillStyle = th.fg; ctx.fillText(p.txt, pt.x, pt.y + 0.5);
+      }
+    }
+    ctx.restore();
+  }
+  ctx.restore();
+  requestAnimationFrame(draw);
+}
+
+const focusPill = document.getElementById('focusPill'), focusPillIcon = document.getElementById('focusPillIcon'), focusPillName = document.getElementById('focusPillName');
+const inspEl = document.getElementById('inspector'), inspIcon = document.getElementById('inspIcon'),
+  inspName = document.getElementById('inspName'), inspMeta = document.getElementById('inspMeta'),
+  inspPinBadge = document.getElementById('inspPinBadge'), inspIps = document.getElementById('inspIps'),
+  inspConnTitle = document.getElementById('inspConnTitle'), inspConns = document.getElementById('inspConns');
+
+let lastInspKey = '';
+function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+
+function clearHoverDwell(clearActive = true) {
+  if (hoverTimer !== null) { clearTimeout(hoverTimer); hoverTimer = null; }
+  hoverCandidateId = null;
+  hoverStartTime = 0;
+  if (clearActive && hoveredId !== null) {
+    hoveredId = null;
+    updateInspector();
+  }
+}
+
+function scheduleHoverDwell(id) {
+  if (id === hoverCandidateId) return;
+  if (hoverTimer !== null) { clearTimeout(hoverTimer); hoverTimer = null; }
+  if (hoveredId !== null && hoveredId !== id) {
+    hoveredId = null;
+    updateInspector();
+  }
+  hoverCandidateId = id;
+  if (id === null) {
+    hoverStartTime = 0;
+    return;
+  }
+  hoverStartTime = performance.now();
+  hoverTimer = setTimeout(() => {
+    hoverTimer = null;
+    if (hoverCandidateId === id && !dragNode && !isPanning) {
+      hoveredId = id;
+      updateInspector();
+    }
+  }, HOVER_DELAY_MS);
+}
+
+function updateInspector() {
+  const id = getActiveId(), isPinned = pinnedId !== null && id === pinnedId;
+  const key = `${id}:${isPinned}:${pinnedId}`;
+  if (key === lastInspKey) return;
+  lastInspKey = key;
+  if (pinnedId !== null) {
+    const fn = nodes[pinnedId];
+    focusPill.classList.remove('hidden');
+    focusPillIcon.src = SPRITE_URLS[fn.kind] || SPRITE_URLS.pc;
+    focusPillName.textContent = fn.name;
+  } else focusPill.classList.add('hidden');
+  if (id === null) { inspEl.classList.add('hidden'); return; }
+  const n = nodes[id];
+  inspEl.classList.remove('hidden');
+  inspIcon.src = SPRITE_URLS[n.kind] || SPRITE_URLS.pc;
+  inspName.textContent = n.name;
+  inspMeta.textContent = `${n.model} · ${n.zone}` + (n.vlan ? ` · VLAN ${n.vlan}` : '');
+  inspPinBadge.classList.toggle('hidden', !isPinned);
+  if (n.ips.length) {
+    inspIps.classList.remove('hidden');
+    inspIps.innerHTML = n.ips.map(ip => `<div>${escapeHtml(ip)}</div>`).join('') +
+      (n.ipTotal > n.ips.length ? `<div class="muted">+${n.ipTotal - n.ips.length} more interfaces</div>` : '');
+  } else inspIps.classList.add('hidden');
+  inspConnTitle.textContent = `Connected to (${n.adj.length})`;
+  if (!n.adj.length) {
+    inspConns.innerHTML = `<div style="padding:12px" class="muted">No active links on canvas</div>`;
+  } else {
+    inspConns.innerHTML = [...n.adj].sort((a,b) => nodes[a.peer].name.localeCompare(nodes[b.peer].name)).map(e => {
+      const peer = nodes[e.peer], pUrl = SPRITE_URLS[peer.kind] || SPRITE_URLS.pc;
+      const b = e.link.cable === 2 ? '<span class="badge b-wifi">Wi-Fi</span>' : (e.link.cable === 1 ? '<span class="badge b-cross">Cross</span>' : '<span class="badge b-copper">Copper</span>');
+      return `<button data-peer="${peer.id}" class="conn-btn"><div style="display:flex;align-items:center;gap:8px;min-width:0"><img src="${pUrl}" style="width:24px;height:24px;object-fit:contain;flex:0 0 auto" alt="" /><div style="min-width:0"><strong style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(peer.name)}</strong><div class="mono muted" style="font-size:11px;margin-top:2px">${escapeHtml(e.localPort)} ↔ ${escapeHtml(e.remotePort)}</div></div></div>${b}</button>`;
+    }).join('');
+  }
+}
+
+inspConns.addEventListener('click', ev => { const btn = ev.target.closest('button[data-peer]'); if (btn) focusDevice(Number(btn.dataset.peer), true); });
+document.getElementById('inspClose').addEventListener('click', () => { clearHoverDwell(true); unfocusDevice(true); });
+document.getElementById('focusPillReset').addEventListener('click', () => { clearHoverDwell(true); unfocusDevice(true); });
+
+function releaseGathered() {
+  for (const id of gatheredIds) {
+    const n = nodes[id];
+    n.targetX = n.homeX; n.targetY = n.homeY;
+    if (distSq(n.x, n.y, n.homeX, n.homeY) > 0.5) n.springing = true;
+  }
+  for (const id of grandchildIds) {
+    const n = nodes[id];
+    n.targetX = n.homeX; n.targetY = n.homeY;
+    if (distSq(n.x, n.y, n.homeX, n.homeY) > 0.5) n.springing = true;
+  }
+  gatheredIds.clear();
+  grandchildIds.clear();
+  focusOrbit = { rx: 0, ry: 0, rx2: 0, ry2: 0 };
+}
+
+function gatherNeighbors(center) {
+  releaseGathered();
+  center.targetX = center.homeX; center.targetY = center.homeY;
+  if (distSq(center.x, center.y, center.homeX, center.homeY) > 0.5) center.springing = true;
+
+  const seen1 = new Set(), peers = [];
+  for (const e of center.adj) {
+    if (e.peer !== center.id && !seen1.has(e.peer)) { seen1.add(e.peer); peers.push(nodes[e.peer]); }
+  }
+  if (!peers.length) return;
+
+  const items1 = peers.map(p => ({
+    node: p,
+    ang: Math.atan2(p.homeY - center.homeY, p.homeX - center.homeX)
+  })).sort((a, b) => a.ang - b.ang);
+
+  const count1 = items1.length;
+  const peerAngle = new Map();
+  let baseR1 = 290, rx1 = 0, ry1 = 0;
+
+  if (count1 === 1) {
+    const it = items1[0], dist = 290;
+    it.node.targetX = center.homeX + Math.cos(it.ang) * dist;
+    it.node.targetY = center.homeY + Math.sin(it.ang) * dist;
+    it.node.springing = true;
+    gatheredIds.add(it.node.id);
+    peerAngle.set(it.node.id, it.ang);
+  } else {
+    baseR1 = Math.max(290, (count1 * 202) / (2 * Math.PI));
+    rx1 = Math.round(baseR1 * 1.16);
+    ry1 = Math.round(baseR1 * 0.90);
+    const step1 = (Math.PI * 2) / count1;
+    let sumSin = 0, sumCos = 0;
+    for (let i = 0; i < count1; i++) {
+      const diff = items1[i].ang - i * step1;
+      sumSin += Math.sin(diff); sumCos += Math.cos(diff);
+    }
+    const theta0 = Math.atan2(sumSin, sumCos);
+    for (let i = 0; i < count1; i++) {
+      const a = theta0 + i * step1, p = items1[i].node;
+      p.targetX = center.homeX + Math.cos(a) * rx1;
+      p.targetY = center.homeY + Math.sin(a) * ry1;
+      p.springing = true;
+      gatheredIds.add(p.id);
+      peerAngle.set(p.id, a);
+    }
+  }
+
+  // Collect unique 2-hop grandchild nodes & compute their ideal parent direction
+  const grandParentAngles = new Map();
+  for (const p of peers) {
+    const pa = peerAngle.get(p.id);
+    for (const e of p.adj) {
+      const gid = e.peer;
+      if (gid === center.id || seen1.has(gid)) continue;
+      if (!grandParentAngles.has(gid)) grandParentAngles.set(gid, []);
+      grandParentAngles.get(gid).push(pa);
+    }
+  }
+
+  const grandItems = [...grandParentAngles.entries()].map(([gid, angs]) => {
+    const g = nodes[gid];
+    let sx = 0, sy = 0;
+    for (const a of angs) { sx += Math.cos(a); sy += Math.sin(a); }
+    const homeAng = Math.atan2(g.homeY - center.homeY, g.homeX - center.homeX);
+    const pAng = (sx * sx + sy * sy > 1e-4) ? Math.atan2(sy, sx) : homeAng;
+    return { node: g, pAng, homeAng };
+  }).sort((a, b) => (a.pAng - b.pAng) || (a.homeAng - b.homeAng));
+
+  const count2 = grandItems.length;
+  let rx2 = 0, ry2 = 0;
+
+  if (count2 > 0) {
+    if (count1 === 1) {
+      const p0 = items1[0].node, ang0 = items1[0].ang;
+      if (count2 === 1) {
+        const g = grandItems[0].node;
+        g.targetX = p0.targetX + Math.cos(ang0) * 235;
+        g.targetY = p0.targetY + Math.sin(ang0) * 235;
+        g.springing = true;
+        grandchildIds.add(g.id);
+      } else {
+        const spread = Math.min(Math.PI * 1.24, count2 * 0.34);
+        const arcR = Math.max(230, (count2 * 142) / spread);
+        for (let i = 0; i < count2; i++) {
+          const frac = (i / (count2 - 1)) - 0.5;
+          const a = ang0 + frac * spread;
+          const g = grandItems[i].node;
+          g.targetX = p0.targetX + Math.cos(a) * arcR;
+          g.targetY = p0.targetY + Math.sin(a) * arcR;
+          g.springing = true;
+          grandchildIds.add(g.id);
+        }
+      }
+    } else if (count2 <= 22) {
+      const gBase = Math.max(baseR1 + 205, (count2 * 144) / (2 * Math.PI));
+      rx2 = Math.round(gBase * 1.18);
+      ry2 = Math.round(gBase * 0.90);
+      const step2 = (Math.PI * 2) / count2;
+      let sumSin = 0, sumCos = 0;
+      for (let i = 0; i < count2; i++) {
+        const diff = grandItems[i].pAng - i * step2;
+        sumSin += Math.sin(diff); sumCos += Math.cos(diff);
+      }
+      const theta2 = Math.atan2(sumSin, sumCos);
+      for (let i = 0; i < count2; i++) {
+        const a = theta2 + i * step2, g = grandItems[i].node;
+        g.targetX = center.homeX + Math.cos(a) * rx2;
+        g.targetY = center.homeY + Math.sin(a) * ry2;
+        g.springing = true;
+        grandchildIds.add(g.id);
+      }
+    } else {
+      // 2 staggered outer rings for dense Core (29) & DSW (45-50) hubs
+      const perRing = Math.ceil(count2 / 2);
+      const gBaseA = Math.max(baseR1 + 170, (perRing * 124) / (2 * Math.PI));
+      const gBaseB = gBaseA + 126;
+      const rx2a = Math.round(gBaseA * 1.18), ry2a = Math.round(gBaseA * 0.90);
+      const rx2b = Math.round(gBaseB * 1.18), ry2b = Math.round(gBaseB * 0.90);
+      rx2 = rx2a; ry2 = ry2a;
+      const step2 = (Math.PI * 2) / count2;
+      let sumSin = 0, sumCos = 0;
+      for (let i = 0; i < count2; i++) {
+        const diff = grandItems[i].pAng - i * step2;
+        sumSin += Math.sin(diff); sumCos += Math.cos(diff);
+      }
+      const theta2 = Math.atan2(sumSin, sumCos);
+      for (let i = 0; i < count2; i++) {
+        const a = theta2 + i * step2, g = grandItems[i].node;
+        const outer = (i % 2) === 1;
+        g.targetX = center.homeX + Math.cos(a) * (outer ? rx2b : rx2a);
+        g.targetY = center.homeY + Math.sin(a) * (outer ? ry2b : ry2a);
+        g.springing = true;
+        grandchildIds.add(g.id);
+      }
+    }
+  }
+  focusOrbit = { rx: rx1, ry: ry1, rx2, ry2 };
+}
+
+function computeFocusCam(center) {
+  let minX = center.homeX - 135, maxX = center.homeX + 135;
+  let minY = center.homeY - 125, maxY = center.homeY + 125;
+  for (const id of gatheredIds) {
+    const p = nodes[id];
+    minX = Math.min(minX, p.targetX - 130); maxX = Math.max(maxX, p.targetX + 130);
+    minY = Math.min(minY, p.targetY - 115); maxY = Math.max(maxY, p.targetY + 115);
+  }
+  const gPadX = grandchildIds.size > 22 ? 88 : 104, gPadY = grandchildIds.size > 22 ? 78 : 92;
+  for (const id of grandchildIds) {
+    const g = nodes[id];
+    minX = Math.min(minX, g.targetX - gPadX); maxX = Math.max(maxX, g.targetX + gPadX);
+    minY = Math.min(minY, g.targetY - gPadY); maxY = Math.max(maxY, g.targetY + gPadY);
+  }
+  const halfW = Math.max(center.homeX - minX, maxX - center.homeX);
+  const halfH = Math.max(center.homeY - minY, maxY - center.homeY);
+  const padTop = 64, padBot = 94, padLeft = 32;
+  const inspReserve = viewW >= 1020 ? 304 : 32;
+  const availW = Math.max(260, viewW - padLeft - inspReserve);
+  const availH = Math.max(240, viewH - padTop - padBot);
+  const scale = Math.max(0.20, Math.min(1.30, Math.min((availW * 0.5) / halfW, (availH * 0.5) / halfH)));
+  const rightEdgeAtCenter = viewW * 0.5 + halfW * scale;
+  const shiftLeftPx = Math.max(0, rightEdgeAtCenter - (viewW - inspReserve));
+  const cx = center.homeX + shiftLeftPx / scale;
+  const cy = center.homeY + ((padBot - padTop) * 0.5) / scale;
+  return { cx, cy, scale };
+}
+
+function focusDevice(id, pin = true) {
+  const n = nodes[id]; if (!n) return;
+  if (pinnedId === null) {
+    const cur = getCamState();
+    savedCam = isNearFit(cur) ? { wasFit: true } : { ...cur, wasFit: false };
+  }
+  if (pin) pinnedId = id;
+  gatherNeighbors(n);
+  const fc = computeFocusCam(n);
+  springCameraTo(fc.cx, fc.cy, fc.scale);
+  updateInspector();
+}
+
+function unfocusDevice(springBack = true) {
+  const hadPin = pinnedId !== null;
+  releaseGathered();
+  pinnedId = null;
+  if (hadPin && springBack) {
+    const target = (savedCam && !savedCam.wasFit) ? savedCam : getFitCam();
+    springCameraTo(target.cx, target.cy, target.scale);
+  }
+  savedCam = null;
+  updateInspector();
+}
+
+canvas.addEventListener('pointerdown', ev => {
+  const rect = canvas.getBoundingClientRect(), sx = ev.clientX - rect.left, sy = ev.clientY - rect.top, w = screenToWorld(sx, sy);
+  const hit = hitTestNode(w.x, w.y);
+  canvas.setPointerCapture(ev.pointerId); dragMoved = false; pointerDownX = sx; pointerDownY = sy;
+  clearHoverDwell(false);
+  if (hit) {
+    dragNode = hit; dragNode.springing = false; dragNode.vx = 0; dragNode.vy = 0;
+    dragOffsetX = w.x - hit.x; dragOffsetY = w.y - hit.y; canvas.style.cursor = 'grabbing'; updateInspector();
+  } else {
+    isPanning = true; panStartX = sx; panStartY = sy; camStartX = cam.x; camStartY = cam.y; canvas.style.cursor = 'grabbing';
+  }
+});
+
+canvas.addEventListener('pointermove', ev => {
+  const rect = canvas.getBoundingClientRect(), sx = ev.clientX - rect.left, sy = ev.clientY - rect.top, w = screenToWorld(sx, sy);
+  if (dragNode) {
+    if (!dragMoved && distSq(sx, sy, pointerDownX, pointerDownY) > 25) { dragMoved = true; dragNode.dragTether = true; camSpring.active = false; }
+    if (dragMoved) { dragNode.x = w.x - dragOffsetX; dragNode.y = w.y - dragOffsetY; }
+    return;
+  }
+  if (isPanning) {
+    const dx = sx - panStartX, dy = sy - panStartY;
+    if (!dragMoved && dx*dx + dy*dy > 25) { dragMoved = true; camSpring.active = false; camStartX = cam.x - dx; camStartY = cam.y - dy; }
+    if (dragMoved) { cam.x = camStartX + dx; cam.y = camStartY + dy; }
+    return;
+  }
+  const hit = hitTestNode(w.x, w.y), nh = hit ? hit.id : null;
+  canvas.style.cursor = hit ? (pinnedId !== null && hit.id !== pinnedId ? 'pointer' : 'grab') : 'default';
+  scheduleHoverDwell(nh);
+});
+
+function releasePointer(ev) {
+  if (dragNode) {
+    const released = dragNode; dragNode = null;
+    if (!dragMoved) {
+      if (pinnedId === released.id) {
+        const scr = worldToScreen(released.homeX, released.homeY);
+        if (distSq(scr.x, scr.y, viewW * 0.5, viewH * 0.5) > 196) focusDevice(released.id, true);
+        else unfocusDevice(true);
+      } else {
+        focusDevice(released.id, true);
+      }
+    } else if (springEnabled) {
+      released.springing = true;
+    }
+    canvas.style.cursor = 'grab'; updateInspector();
+  } else if (isPanning) {
+    isPanning = false;
+    if (!dragMoved && pinnedId !== null) unfocusDevice(true);
+    canvas.style.cursor = 'default';
+  }
+  try { canvas.releasePointerCapture(ev.pointerId); } catch (_) {}
+}
+canvas.addEventListener('pointerup', releasePointer);
+canvas.addEventListener('pointercancel', releasePointer);
+canvas.addEventListener('pointerleave', () => { if (!dragNode && !isPanning) clearHoverDwell(true); });
+canvas.addEventListener('wheel', ev => {
+  ev.preventDefault();
+  camSpring.active = false;
+  const rect = canvas.getBoundingClientRect();
+  zoomAt(ev.clientX - rect.left, ev.clientY - rect.top, Math.exp(-ev.deltaY * 0.0014));
+}, { passive: false });
+
+function zoomAt(sx, sy, factor) {
+  camSpring.active = false;
+  const ns = Math.max(0.14, Math.min(3.5, cam.scale * factor)), r = ns / cam.scale;
+  cam.x = sx - (sx - cam.x) * r; cam.y = sy - (sy - cam.y) * r; cam.scale = ns;
+  zoomLabel.textContent = Math.round(cam.scale * 100) + '%';
+}
+
+document.getElementById('cableMode').addEventListener('change', e => cableMode = e.target.value);
+document.getElementById('toggleZones').addEventListener('change', e => showZones = e.target.checked);
+document.getElementById('toggleSpring').addEventListener('change', e => {
+  springEnabled = e.target.checked;
+  if (springEnabled) for (const n of nodes) if (distSq(n.x, n.y, n.targetX, n.targetY) > 0.5) n.springing = true;
+});
+document.getElementById('btnZoomIn').addEventListener('click', () => zoomAt(viewW/2, viewH/2, 1.25));
+document.getElementById('btnZoomOut').addEventListener('click', () => zoomAt(viewW/2, viewH/2, 0.8));
+document.getElementById('btnFit').addEventListener('click', () => fitToView(true));
+
+const searchInput = document.getElementById('searchInput'), clearSearch = document.getElementById('clearSearch'), searchDrop = document.getElementById('searchDrop');
+function runSearch() {
+  const q = searchInput.value.trim().toLowerCase();
+  clearSearch.classList.toggle('hidden', !q); searchMatches.clear();
+  if (!q) { searchDrop.classList.add('hidden'); return; }
+  const hits = [];
+  for (const n of nodes) {
+    if (`${n.name} ${n.model} ${n.zone} vlan ${n.vlan} ${n.ips.join(' ')}`.toLowerCase().includes(q)) { searchMatches.add(n.id); hits.push(n); }
+  }
+  searchDrop.innerHTML = hits.length
+    ? hits.slice(0, 14).map(n => `<button data-jump="${n.id}" class="conn-btn"><span style="display:flex;align-items:center;gap:8px;min-width:0"><img src="${SPRITE_URLS[n.kind] || SPRITE_URLS.pc}" style="width:20px;height:20px;object-fit:contain;flex:0 0 auto" alt="" /><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600">${escapeHtml(n.name)}</span></span><span class="muted" style="font-size:11px;flex:0 0 auto">${escapeHtml(n.model)}</span></button>`).join('')
+    : `<div style="padding:10px 12px" class="muted">No matching devices</div>`;
+  searchDrop.classList.remove('hidden');
+}
+searchInput.addEventListener('input', runSearch);
+clearSearch.addEventListener('click', () => { searchInput.value = ''; runSearch(); searchInput.focus(); });
+searchDrop.addEventListener('click', ev => { const btn = ev.target.closest('button[data-jump]'); if (btn) { focusDevice(Number(btn.dataset.jump), true); searchDrop.classList.add('hidden'); } });
+
+
+const infoDrawer = document.getElementById('infoDrawer'), drawerTitle = document.getElementById('drawerTitle'),
+  drawerSub = document.getElementById('drawerSub'), drawerControls = document.getElementById('drawerControls'),
+  drawerBody = document.getElementById('drawerBody'), navTabsEl = document.getElementById('navTabs'),
+  vlanBanner = document.getElementById('vlanBanner'), vlanBannerText = document.getElementById('vlanBannerText');
+let activeNavTab = 'canvas', drawerSearch = '', drawerSubFilter = 'All';
+
+function findNodeByName(name) { return nodes.find(n => n.name === name) || null; }
+function jumpToDeviceByName(name) {
+  const n = findNodeByName(name); if (!n) return;
+  setNavTab('canvas');
+  focusDevice(n.id, true);
+}
+
+function setVlanHighlight(vid, name) {
+  if (vid === null || activeVlanFilter === vid) {
+    activeVlanFilter = null; vlanBanner.classList.add('hidden');
+  } else {
+    if (pinnedId !== null) unfocusDevice(true);
+    activeFilterKinds = null; renderFilterBar();
+    activeVlanFilter = vid;
+    const cnt = nodes.filter(n => n.vlan === vid || n.ips.some(ip => ip.startsWith('Vlan' + vid + ':'))).length;
+    vlanBannerText.textContent = `VLAN ${vid} · ${name} (${cnt} device${cnt === 1 ? '' : 's'} on canvas)`;
+    vlanBanner.classList.remove('hidden');
+  }
+  if (activeNavTab === 'vlans') renderDrawerContent();
+}
+document.getElementById('vlanBannerClear').addEventListener('click', () => setVlanHighlight(null));
+
+function setNavTab(tab) {
+  if (tab !== 'canvas' && activeNavTab === tab) tab = 'canvas';
+  activeNavTab = tab; drawerSearch = ''; drawerSubFilter = 'All';
+  navTabsEl.querySelectorAll('button[data-nav]').forEach(b => b.classList.toggle('active', b.dataset.nav === tab));
+  if (tab === 'canvas') { infoDrawer.classList.add('hidden'); return; }
+  infoDrawer.classList.remove('hidden');
+  renderDrawerControls(); renderDrawerContent();
+}
+
+function renderDrawerControls() {
+  if (activeNavTab === 'vlans') {
+    drawerTitle.textContent = 'VLANs & Subnets (43 Custom VLANs)';
+    drawerSub.textContent = 'Click any VLAN to highlight its devices on the canvas · HSRP .1 VIP on DSW pairs';
+    drawerControls.classList.remove('hidden');
+    const pills = ['All', 'DSW-ADMIN', 'DSW-COL', 'DSW-SVC', 'DHCP', 'ACL'];
+    drawerControls.innerHTML = `<input id="drSearch" type="text" placeholder="Filter VLAN ID, name, subnet…" value="${escapeHtml(drawerSearch)}" style="flex:1;min-width:160px" /><div style="display:flex;flex-wrap:wrap;gap:4px">${pills.map(p => `<button data-sf="${p}" class="sf-btn ${drawerSubFilter===p?'active':''}">${p}</button>`).join('')}</div>`;
+  } else if (activeNavTab === 'ips') {
+    drawerTitle.textContent = `IP Addressing Table (${NET_INFO.ips.length} Configured Interfaces)`;
+    drawerSub.textContent = 'Click any row to center & gather that device on the live canvas';
+    drawerControls.classList.remove('hidden');
+    const pills = ['All', 'Core & WAN', 'Distribution', 'Access Switches', 'Servers & Wi-Fi', 'End Devices', 'NetLab'];
+    drawerControls.innerHTML = `<input id="drSearch" type="text" placeholder="Search hostname, IP, model, port…" value="${escapeHtml(drawerSearch)}" style="width:100%" /><div style="display:flex;flex-wrap:wrap;gap:4px">${pills.map(p => `<button data-sf="${p}" class="sf-btn ${drawerSubFilter===p?'active':''}">${p}</button>`).join('')}</div>`;
+  } else if (activeNavTab === 'routing') {
+    drawerTitle.textContent = 'Routing, OSPF Area 0 & WAN Cloud';
+    drawerSub.textContent = '9 OSPF routers (30 FULL adjacencies) · 17 transit/WAN links · Static default + NAT/PAT';
+    drawerControls.classList.add('hidden');
+  } else if (activeNavTab === 'security') {
+    drawerTitle.textContent = 'Security ACLs, STP & Hardening';
+    drawerSub.textContent = 'Live ACL rules from B01-EDGE-01 & B01-DSW-SVC-01/02 · Rapid-PVST+ & edge protection';
+    drawerControls.classList.add('hidden');
+  } else if (activeNavTab === 'services') {
+    drawerTitle.textContent = 'Core Services, DHCP/DNS & Wireless';
+    drawerSub.textContent = 'VLAN 230 Servers · VLAN 290 WLC-3504 HA · VLAN 245 LAPs & Campus Wi-Fi';
+    drawerControls.classList.add('hidden');
+  }
+  const inp = document.getElementById('drSearch');
+  if (inp) inp.addEventListener('input', e => { drawerSearch = e.target.value; renderDrawerContent(); });
+}
+
+drawerControls.addEventListener('click', ev => {
+  const b = ev.target.closest('button[data-sf]'); if (!b) return;
+  drawerSubFilter = b.dataset.sf; renderDrawerControls(); renderDrawerContent();
+});
+
+function renderDrawerContent() {
+  const q = drawerSearch.trim().toLowerCase();
+  if (activeNavTab === 'vlans') {
+    const rows = NET_INFO.vlans.filter(v => {
+      if (drawerSubFilter === 'DHCP' && !v.dhcp) return false;
+      if (drawerSubFilter === 'ACL' && !v.acl) return false;
+      if (drawerSubFilter.startsWith('DSW-') && v.pair !== drawerSubFilter) return false;
+      if (q && !`${v.vid} ${v.name} ${v.subnet} ${v.gw} ${v.pair} ${v.acl}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
+    drawerBody.innerHTML = rows.length ? rows.map(v => {
+      const sel = activeVlanFilter === v.vid;
+      const dswName = v.pair.startsWith('DSW-') ? 'B01-' + v.pair + '-01' : '';
+      return `<div data-vlan="${v.vid}" data-vname="${escapeHtml(v.name)}" class="dr-card clickable ${sel?'selected':''}">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <div style="display:flex;align-items:center;gap:6px;min-width:0"><span class="badge b-pin mono">VLAN ${v.vid}</span><strong style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(v.name)}</strong></div>
+          <span class="badge b-copper">${v.pair}</span>
+        </div>
+        <div class="mono muted" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:6px;font-size:11px">
+          <span>Subnet: <strong style="color:var(--fg)">${escapeHtml(v.subnet)}</strong></span>
+          <span>GW (HSRP): <strong style="color:var(--fg)">${escapeHtml(v.gw)}</strong></span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-top:5px">
+          <div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center">
+            ${v.svis.length ? `<span class="mono muted" style="font-size:10.5px">SVIs: ${v.svis.join(' / ')}</span>` : ''}
+            ${v.dhcp ? '<span class="badge b-wifi">DHCP Pool</span>' : ''}
+            ${v.acl ? `<span class="badge b-cross mono">${escapeHtml(v.acl)}</span>` : ''}
+          </div>
+          ${dswName ? `<button data-jump-name="${dswName}" class="mini-btn">Focus ${v.pair}</button>` : ''}
+        </div>
+      </div>`;
+    }).join('') : `<div class="muted" style="text-align:center;padding:16px">No VLANs match "${escapeHtml(drawerSearch)}"</div>`;
+  } else if (activeNavTab === 'ips') {
+    const rows = NET_INFO.ips.filter(r => {
+      if (drawerSubFilter !== 'All' && r.cat !== drawerSubFilter) return false;
+      if (q && !`${r.dev} ${r.model} ${r.port} ${r.ip} ${r.cat}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
+    drawerBody.innerHTML = rows.length ? `<div class="dr-list">${rows.map(r => {
+      const n = findNodeByName(r.dev), icon = n ? (SPRITE_URLS[n.kind] || SPRITE_URLS.pc) : SPRITE_URLS.pc;
+      return `<button data-jump-name="${escapeHtml(r.dev)}" class="dr-row">
+        <div style="display:flex;align-items:center;gap:8px;min-width:0"><img src="${icon}" style="width:24px;height:24px;object-fit:contain;flex:0 0 auto" alt="" /><div style="min-width:0"><div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(r.dev)} <span class="muted" style="font-weight:400;font-size:10.5px">(${escapeHtml(r.model)})</span></div><div class="mono muted" style="font-size:11px">${escapeHtml(r.port)} · ${escapeHtml(r.cat)}</div></div></div>
+        <span class="mono" style="font-weight:700;color:var(--accent);flex:0 0 auto">${escapeHtml(r.ip)}</span>
+      </button>`;
+    }).join('')}</div>` : `<div class="muted" style="text-align:center;padding:16px">No interfaces match "${escapeHtml(drawerSearch)}"</div>`;
+  } else if (activeNavTab === 'routing') {
+    drawerBody.innerHTML = `
+      <div class="dr-card" style="border-color:rgba(56,189,248,0.5);background:rgba(56,189,248,0.10)">
+        <div style="font-weight:700;color:var(--accent)">☁ WAN / Internet Cloud &amp; NAT-PAT</div>
+        <div class="mono" style="font-size:11px;margin-top:4px">Edge Outside: <strong>B01-EDGE-01 Gi0/0/0 (192.0.2.1/30)</strong> ↔ <strong>WAN-ISP-01 (192.0.2.2/30)</strong></div>
+        <div class="mono" style="font-size:11px;margin-top:3px">Default Route: <strong>0.0.0.0/0 → 192.0.2.2</strong> · Public Server: <strong>203.0.113.10/24</strong></div>
+        <div class="muted" style="font-size:11px;margin-top:3px">PAT Overload (ACL NAT-INSIDE 10.0.0.0/8) translates all campus VLANs on Gi0/0/0.</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
+          <button data-jump-name="B01-EDGE-01" class="mini-btn">Focus B01-EDGE-01</button>
+          <button data-jump-name="WAN-ISP-01" class="mini-btn">Focus WAN-ISP-01</button>
+          <button data-jump-name="WAN-SRV-PUBLIC" class="mini-btn">Focus WAN-SRV-PUBLIC</button>
+        </div>
+      </div>
+      <div><div style="font-weight:700;margin-bottom:6px">OSPFv2 Routers (Process 1 · Area 0.0.0.0 · 30 FULL)</div>
+        <div class="dr-list">${NET_INFO.ospf.map(r => `<button data-jump-name="${r.dev}" class="dr-row"><div><div style="font-weight:600">${r.dev}</div><div class="muted" style="font-size:11px">${r.role}</div></div><div class="mono" style="text-align:right;font-size:11px"><div style="color:var(--accent)">RID ${r.rid}</div><div style="color:#10b981">${r.nbrs} FULL</div></div></button>`).join('')}</div>
+      </div>
+      <div><div style="font-weight:700;margin-bottom:6px">Point-to-Point Transit &amp; WAN Subnets (${NET_INFO.p2p.length})</div>
+        <div class="dr-list mono" style="font-size:11px">${NET_INFO.p2p.map(([sub,a,b]) => `<div class="dr-row" style="cursor:default"><strong style="color:var(--accent)">${sub}</strong><span class="muted" style="text-align:right">${a} ↔ ${b}</span></div>`).join('')}</div>
+      </div>`;
+  } else if (activeNavTab === 'security') {
+    drawerBody.innerHTML = `
+      <div><div style="font-weight:700;margin-bottom:6px">Layer-2 Protection, STP &amp; Redundancy</div>
+        <div class="dr-list">${NET_INFO.l2.map(([k,v]) => `<div style="padding:8px 10px;border-bottom:1px solid var(--border)"><div style="font-weight:600">${escapeHtml(k)}</div><div class="muted" style="font-size:11px;margin-top:2px">${escapeHtml(v)}</div></div>`).join('')}</div>
+      </div>
+      <div><div style="font-weight:700;margin-bottom:6px">Active Access Control Lists (${NET_INFO.acls.length})</div>
+        <div style="display:flex;flex-direction:column;gap:8px">${NET_INFO.acls.map(a => `<div class="dr-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+            <div><strong class="mono" style="color:var(--accent)">${escapeHtml(a.name)}</strong> <span class="badge b-copper">${a.type}</span></div>
+            <button data-jump-name="${a.dev}" class="mini-btn">Focus ${a.dev}</button>
+          </div>
+          <div class="mono" style="color:#f59e0b;font-size:11px;margin-top:4px">${escapeHtml(a.applied)}</div>
+          <div class="muted" style="font-size:11px;margin:4px 0 6px">${escapeHtml(a.purpose)}</div>
+          <div class="acl-box">${a.rules.map(rl => `<div style="color:${rl.startsWith('deny')?'#fb7185':'#10b981'}">${escapeHtml(rl)}</div>`).join('')}</div>
+        </div>`).join('')}</div>
+      </div>`;
+  } else if (activeNavTab === 'services') {
+    drawerBody.innerHTML = NET_INFO.services.map(sv => {
+      const n = findNodeByName(sv.dev), icon = n ? (SPRITE_URLS[n.kind] || SPRITE_URLS.server) : SPRITE_URLS.server;
+      return `<button data-jump-name="${escapeHtml(sv.dev)}" class="dr-card clickable" style="width:100%;text-align:left;color:var(--fg);display:flex;align-items:flex-start;gap:10px">
+        <img src="${icon}" style="width:32px;height:32px;object-fit:contain;flex:0 0 auto;margin-top:2px" alt="" />
+        <div style="min-width:0;flex:1">
+          <div style="display:flex;justify-content:space-between;gap:8px"><strong>${escapeHtml(sv.dev)}</strong><strong class="mono" style="color:var(--accent);font-size:11px">${escapeHtml(sv.ip)}</strong></div>
+          <div style="color:#10b981;font-size:11px;font-weight:600;margin-top:2px">${escapeHtml(sv.role)} · ${escapeHtml(sv.vlan)}</div>
+          <div class="muted" style="font-size:11px;margin-top:4px">${escapeHtml(sv.detail)}</div>
+        </div>
+      </button>`;
+    }).join('');
+  }
+}
+
+navTabsEl.addEventListener('click', ev => { const b = ev.target.closest('button[data-nav]'); if (b) setNavTab(b.dataset.nav); });
+document.getElementById('drawerClose').addEventListener('click', () => setNavTab('canvas'));
+drawerBody.addEventListener('click', ev => {
+  const jBtn = ev.target.closest('[data-jump-name]');
+  if (jBtn) { ev.stopPropagation(); jumpToDeviceByName(jBtn.dataset.jumpName); return; }
+  const vRow = ev.target.closest('[data-vlan]');
+  if (vRow) setVlanHighlight(Number(vRow.dataset.vlan), vRow.dataset.vname);
+});
+
+window.addEventListener('keydown', ev => {
+  if (document.activeElement && document.activeElement.tagName === 'INPUT') { if (ev.key === 'Escape') { searchInput.blur(); searchDrop.classList.add('hidden'); } return; }
+  if (ev.key === 'Escape') { clearHoverDwell(true); activeFilterKinds = null; setVlanHighlight(null); setNavTab('canvas'); renderFilterBar(); unfocusDevice(true); }
+  else if (ev.key === '0') fitToView(true);
+  else if (ev.key === 'r' || ev.key === 'R') { for (const n of nodes) n.springing = true; if (pinnedId !== null) unfocusDevice(true); }
+});
+window.addEventListener('resize', resize);
+resize();
+requestAnimationFrame(draw);
+</script>
+</body>
+</html>
