@@ -3,313 +3,372 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>San Isidro College — Advanced Networking Project (Bryan C. Flores)</title>
+  <title>San Isidro College campus network (Bryan C. Flores)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0b1120;
-      --card: #111827;
-      --fg: #f1f5f9;
-      --muted: #94a3b8;
-      --border: #26334a;
-      --accent: #38bdf8;
-    }
-    @media (prefers-color-scheme: light) {
-      :root:not([data-theme="dark"]) {
-        --bg: #f8fafc;
-        --card: #ffffff;
-        --fg: #0f172a;
-        --muted: #64748b;
-        --border: #cbd5e1;
-        --accent: #0284c7;
-      }
-    }
-    html[data-theme="dark"] {
-      --bg: #0b1120;
-      --card: #111827;
-      --fg: #f1f5f9;
-      --muted: #94a3b8;
-      --border: #26334a;
-      --accent: #38bdf8;
+      --bg: #121920; --card: #1a232c; --raise: #212c37; --fg: #e4eaee; --muted: #8796a3;
+      --border: #2b3843; --accent: #ffb23f; --accent-ink: #1a1206; --accent-soft: rgba(255,178,63,0.14);
+      --copper: #7fa6c8; --cross: #b38cff; --wifi: #4acb8f; --deny: #ff7a85;
+      --font: "Archivo", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --shadow: 0 1px 0 rgba(255,255,255,0.03) inset, 0 14px 34px rgba(0,0,0,0.34);
       color-scheme: dark;
     }
     html[data-theme="light"] {
-      --bg: #f8fafc;
-      --card: #ffffff;
-      --fg: #0f172a;
-      --muted: #64748b;
-      --border: #cbd5e1;
-      --accent: #0284c7;
+      --bg: #e8ecef; --card: #f7f9fa; --raise: #ffffff; --fg: #17212b; --muted: #5b6b78;
+      --border: #c9d2d9; --accent: #b86e00; --accent-ink: #ffffff; --accent-soft: rgba(184,110,0,0.12);
+      --copper: #3f6f99; --cross: #7b4fd6; --wifi: #1d8f5b; --deny: #c93545;
+      --shadow: 0 14px 30px rgba(23,33,43,0.12);
       color-scheme: light;
+    }
+    @media (prefers-color-scheme: light) {
+      html:not([data-theme="dark"]) {
+        --bg: #e8ecef; --card: #f7f9fa; --raise: #ffffff; --fg: #17212b; --muted: #5b6b78;
+        --border: #c9d2d9; --accent: #b86e00; --accent-ink: #ffffff; --accent-soft: rgba(184,110,0,0.12);
+        --copper: #3f6f99; --cross: #7b4fd6; --wifi: #1d8f5b; --deny: #c93545;
+        --shadow: 0 14px 30px rgba(23,33,43,0.12);
+        color-scheme: light;
+      }
     }
     * { box-sizing: border-box; }
     html, body {
       margin: 0; padding: 0; height: 100%; width: 100%; overflow: hidden;
       background: var(--bg); color: var(--fg);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      font-size: 12px;
+      font-family: var(--font); font-size: 13px; line-height: 1.4;
       user-select: none; -webkit-user-select: none;
       display: flex; flex-direction: column;
     }
-    header {
-      flex: 0 0 auto;
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 8px; padding: 8px 12px;
-      border-bottom: 1px solid var(--border); background: var(--card); z-index: 20;
-    }
-    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-    .dot { width: 10px; height: 10px; border-radius: 999px; background: #10b981; flex: 0 0 auto; }
-    .title { font-weight: 600; font-size: 13px; letter-spacing: -0.01em; }
+    button, input, select { font-family: inherit; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     .muted { color: var(--muted); }
-    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
-    input[type="text"], select, .pill {
-      padding: 5px 8px; border-radius: 6px;
-      border: 1px solid var(--border); background: var(--bg); color: var(--fg);
-      font-size: 12px; outline: none;
+    .mono { font-family: var(--mono); }
+    .hidden { display: none !important; }
+
+    /* ---------- Masthead ---------- */
+    header {
+      flex: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px 18px; padding: 10px 16px; background: var(--card); border-bottom: 1px solid var(--border); z-index: 20;
     }
-    input[type="text"] { width: 210px; }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand svg { flex: 0 0 auto; }
+    .brand h1 {
+      margin: 0; font-size: 19px; line-height: 1.1; font-weight: 800; letter-spacing: -0.01em;
+      font-stretch: 118%; font-variation-settings: "wdth" 118;
+    }
+    .brand p { margin: 2px 0 0; color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand p strong { color: var(--fg); font-weight: 600; }
+    .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    input[type="text"], select {
+      height: 32px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--fg); font-size: 13px; outline: none;
+    }
     input[type="text"]:focus { border-color: var(--accent); }
-    .pill { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
-    .zoom-group {
-      display: inline-flex; align-items: center;
-      border: 1px solid var(--border); border-radius: 6px; background: var(--bg); overflow: hidden;
+    .search-wrap { position: relative; }
+    .search-wrap input { width: 240px; padding-left: 30px; }
+    .search-wrap svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+    #clearSearch { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); background: transparent; border: none; color: var(--muted); cursor: pointer; font-size: 16px; }
+
+    .seg {
+      display: inline-flex; align-items: center; height: 32px; padding: 3px; gap: 2px;
+      border: 1px solid var(--border); border-radius: 9px; background: var(--bg);
     }
-    .zoom-group button {
-      background: transparent; border: none; color: var(--fg);
-      padding: 5px 8px; cursor: pointer; font-size: 12px;
+    .seg-label { padding: 0 6px 0 7px; color: var(--muted); font-size: 12px; }
+    .seg button {
+      height: 100%; padding: 0 11px; border: none; border-radius: 6px; background: transparent;
+      color: var(--muted); font-size: 12.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
     }
-    .zoom-group button:hover { background: var(--card); }
-    .zoom-group span { padding: 0 8px; min-width: 48px; text-align: center; border-left: 1px solid var(--border); border-right: 1px solid var(--border); }
-    .zoom-group .fit { border-left: 1px solid var(--border); font-weight: 600; }
+    .seg button:hover { color: var(--fg); }
+    .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+    .seg span.mono { min-width: 46px; text-align: center; font-size: 12px; }
+    .icon-btn {
+      height: 32px; min-width: 32px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--fg); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600;
+    }
+    .icon-btn:hover { border-color: var(--muted); }
+
+    /* ---------- Section tabs ---------- */
+    nav#navMenuBar {
+      flex: 0 0 auto; display: flex; flex-wrap: wrap; align-items: stretch; justify-content: space-between;
+      gap: 6px 16px; padding: 0 16px; border-bottom: 1px solid var(--border); background: var(--card); z-index: 19;
+    }
+    .nav-tabs { display: flex; flex-wrap: wrap; align-items: stretch; gap: 2px; }
+    .nav-tab {
+      display: inline-flex; align-items: center; gap: 6px; padding: 9px 11px 8px; border: none;
+      border-bottom: 2px solid transparent; background: transparent; color: var(--muted);
+      cursor: pointer; font-size: 13px; font-weight: 600;
+    }
+    .nav-tab:hover { color: var(--fg); }
+    .nav-tab.active { color: var(--fg); border-bottom-color: var(--accent); }
+    .nav-tab .count { font-family: var(--mono); font-size: 11px; font-weight: 500; color: var(--muted); }
+    .nav-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; font-size: 12px; color: var(--muted); }
+    .nav-stats b { color: var(--fg); font-weight: 600; }
+
+    /* ---------- Stage ---------- */
     #stageWrap { position: relative; flex: 1 1 auto; min-height: 0; width: 100%; overflow: hidden; }
     canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+    .panel { border: 1px solid var(--border); background: var(--card); box-shadow: var(--shadow); border-radius: 12px; }
+
     .bottom-dock {
-      position: absolute; left: 12px; bottom: 12px; right: 12px;
-      display: flex; flex-direction: column; align-items: flex-start; gap: 6px; pointer-events: none;
+      position: absolute; left: 14px; bottom: 14px; right: 14px;
+      display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; pointer-events: none;
     }
+    @media (max-width: 1360px) { .hint, .pill-hint { display: none !important; } }
+    @media (max-width: 1180px) { .fg-btn span:not(.mono) { display: none; } .nav-stats { display: none; } }
     .filter-bar {
-      pointer-events: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 5px;
-      padding: 5px 8px; border-radius: 8px; border: 1px solid var(--border);
-      background: var(--card); opacity: 0.95; box-shadow: 0 4px 16px rgba(0,0,0,0.2);
-      max-width: 100%;
+      pointer-events: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 2px;
+      padding: 4px; max-width: 100%;
     }
     .fg-btn {
-      display: inline-flex; align-items: center; gap: 4px; padding: 3px 7px; border-radius: 6px;
-      border: 1px solid transparent; background: transparent; color: var(--muted);
-      cursor: pointer; font-size: 11.5px;
+      display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px; border-radius: 7px;
+      border: 1px solid transparent; background: transparent; color: var(--muted); cursor: pointer; font-size: 12px; font-weight: 500;
     }
-    .fg-btn:hover { border-color: var(--border); background: var(--bg); color: var(--fg); }
-    .fg-btn.active { border-color: var(--accent); background: rgba(56,189,248,0.16); color: var(--fg); font-weight: 600; }
-    .fg-btn img { width: 16px; height: 16px; object-fit: contain; }
+    .fg-btn:hover { background: var(--bg); color: var(--fg); }
+    .fg-btn.active { border-color: var(--accent); background: var(--accent-soft); color: var(--fg); font-weight: 700; }
+    .fg-btn img { width: 18px; height: 18px; object-fit: contain; }
+    .fg-btn .mono { font-size: 10.5px; opacity: 0.8; }
     .legend {
-      pointer-events: auto; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 10px;
-      padding: 5px 10px; border-radius: 8px;
-      border: 1px solid var(--border); background: var(--card); opacity: 0.94;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+      pointer-events: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px;
+      padding: 6px 12px; font-size: 12px;
     }
-    .swatch { display: inline-flex; align-items: center; gap: 5px; }
-    .line-s { width: 14px; height: 2px; background: #38bdf8; display: inline-block; }
-    .line-c { width: 14px; border-top: 2px dashed #f59e0b; display: inline-block; }
-    .line-w { width: 14px; border-top: 2px dotted #10b981; display: inline-block; }
-    #focusPill {
-      position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 15;
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 6px 12px; border-radius: 999px;
-      border: 1px solid rgba(56,189,248,0.5); background: var(--card); opacity: 0.96;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.28); font-size: 12px;
+    .legend .sep { width: 1px; align-self: stretch; background: var(--border); }
+    .legend label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; color: var(--muted); }
+    .legend label:hover { color: var(--fg); }
+    .legend input[type="checkbox"] { accent-color: var(--accent); margin: 0; }
+    .legend select { height: 26px; font-size: 12px; padding: 0 6px; }
+    .swatch { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+    .line-s { width: 18px; height: 2px; background: var(--copper); display: inline-block; }
+    .line-c { width: 18px; border-top: 2px dashed var(--cross); display: inline-block; }
+    .line-w { width: 18px; border-top: 2px dotted var(--wifi); display: inline-block; }
+    .hint { color: var(--muted); }
+
+    #focusPill, #vlanBanner {
+      position: absolute; top: 14px; left: 50%; transform: translateX(-50%); z-index: 15;
+      display: inline-flex; align-items: center; gap: 9px; padding: 5px 6px 5px 12px; border-radius: 999px; font-size: 12.5px;
     }
-    #focusPill img { width: 16px; height: 16px; object-fit: contain; flex: 0 0 auto; }
-    #focusPillReset {
-      margin-left: 2px; padding: 2px 8px; border-radius: 999px; border: none;
-      background: rgba(56,189,248,0.16); color: var(--accent);
-      font-weight: 600; font-size: 11px; cursor: pointer;
+    #focusPill { border-color: var(--accent); max-width: calc(100% - 360px); }
+    #focusPill strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #focusPill img { width: 18px; height: 18px; object-fit: contain; }
+    #focusPillReset, #vlanBannerClear {
+      padding: 4px 11px; border-radius: 999px; border: none; background: var(--accent); color: var(--accent-ink);
+      font-weight: 700; font-size: 12px; cursor: pointer;
     }
-    #focusPillReset:hover { background: rgba(56,189,248,0.28); }
+    #vlanBanner { border-color: var(--wifi); }
+    #vlanBanner .dot { width: 9px; height: 9px; border-radius: 99px; background: var(--wifi); }
+    #vlanBannerClear { background: var(--wifi); color: #08130d; }
+
+    /* ---------- Inspector ---------- */
     #inspector {
-      position: absolute; top: 12px; right: 12px; width: 292px; max-height: calc(100% - 92px);
-      display: flex; flex-direction: column;
-      border-radius: 12px; border: 1px solid var(--border); background: var(--card);
-      box-shadow: 0 12px 32px rgba(0,0,0,0.3); overflow: hidden; z-index: 15;
+      position: absolute; top: 14px; right: 14px; width: 300px; max-height: calc(100% - 110px);
+      display: flex; flex-direction: column; overflow: hidden; z-index: 15;
     }
-    #inspector.hidden, .hidden { display: none !important; }
-    .insp-hd { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--border); }
-    .insp-name { font-size: 14px; font-weight: 600; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .insp-ips { padding: 8px 12px; border-bottom: 1px solid var(--border); background: rgba(148,163,184,0.06); }
-    .insp-sub { padding: 6px 12px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; color: var(--muted); font-weight: 500; }
+    .insp-hd { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; padding: 12px 12px 10px 14px; border-bottom: 1px solid var(--border); }
+    .insp-name { font-size: 16px; font-weight: 800; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variation-settings: "wdth" 88; }
+    .insp-ips { padding: 9px 14px; border-bottom: 1px solid var(--border); background: var(--bg); font-size: 11.5px; line-height: 1.6; }
+    .insp-plan { padding: 9px 14px 8px; border-bottom: 1px solid var(--border); font-size: 11.5px; }
+    .insp-plan-row { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; margin: 2px 0; }
+    .insp-plan-label { color: var(--muted); flex: 0 0 auto; }
+    .insp-plan-val { font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace; font-size: 11px; color: var(--fg); text-align: right; word-break: break-all; }
+    .insp-plan-title { font-size: 10px; font-weight: 700; letter-spacing: .04em; color: var(--muted); text-transform: uppercase; margin-bottom: 5px; }
+    .insp-sub { padding: 8px 14px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; }
+    .insp-sub #inspConnTitle { color: var(--fg); font-weight: 700; }
     #inspConns { overflow-y: auto; flex: 1 1 auto; }
     .conn-btn {
       width: 100%; text-align: left; background: transparent; border: none; border-bottom: 1px solid var(--border);
-      color: var(--fg); padding: 7px 12px; cursor: pointer;
+      color: var(--fg); padding: 7px 14px; cursor: pointer; font-size: 12.5px;
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
-    .conn-btn:hover { background: rgba(148,163,184,0.1); }
-    .badge { padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: 600; }
-    .b-copper { background: rgba(56,189,248,0.15); color: #38bdf8; }
-    .b-cross  { background: rgba(245,158,11,0.15); color: #f59e0b; }
-    .b-wifi   { background: rgba(16,185,129,0.15); color: #10b981; }
-    .b-pin    { background: rgba(56,189,248,0.18); color: #38bdf8; }
-    .close-btn { background: transparent; border: none; color: var(--muted); cursor: pointer; padding: 2px 6px; border-radius: 4px; }
-    .close-btn:hover { background: rgba(148,163,184,0.15); color: var(--fg); }
+    .conn-btn:last-child { border-bottom: none; }
+    .conn-btn:hover { background: var(--accent-soft); }
+    .badge { padding: 2px 6px; border-radius: 5px; font-size: 10.5px; font-weight: 700; white-space: nowrap; }
+    .b-copper { background: color-mix(in srgb, var(--copper) 18%, transparent); color: var(--copper); }
+    .b-cross  { background: color-mix(in srgb, var(--cross) 18%, transparent); color: var(--cross); }
+    .b-wifi   { background: color-mix(in srgb, var(--wifi) 18%, transparent); color: var(--wifi); }
+    .b-pin    { background: var(--accent-soft); color: var(--accent); }
+    .close-btn { background: transparent; border: none; color: var(--muted); cursor: pointer; padding: 3px 7px; border-radius: 6px; font-size: 13px; }
+    .close-btn:hover { background: var(--bg); color: var(--fg); }
+
     #searchDrop {
-      position: absolute; top: 8px; right: 12px; width: 290px; max-height: 290px; overflow-y: auto;
-      border-radius: 10px; border: 1px solid var(--border); background: var(--card);
-      box-shadow: 0 10px 28px rgba(0,0,0,0.3); z-index: 25;
+      position: absolute; top: 8px; right: 14px; width: 300px; max-height: 320px; overflow-y: auto;
+      z-index: 25;
     }
-    .search-wrap { position: relative; }
-    #clearSearch { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); background: transparent; border: none; color: var(--muted); cursor: pointer; }
-    nav#navMenuBar {
-      flex: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 8px; padding: 6px 12px; border-bottom: 1px solid var(--border); background: var(--bg); z-index: 20;
-    }
-    .nav-tabs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
-    .nav-tab {
-      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 6px;
-      border: 1px solid transparent; background: transparent; color: var(--muted);
-      cursor: pointer; font-size: 12px; font-weight: 500;
-    }
-    .nav-tab:hover { color: var(--fg); background: var(--card); }
-    .nav-tab.active { border-color: var(--accent); background: rgba(56,189,248,0.16); color: var(--fg); font-weight: 600; }
-    .nav-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 11px; }
-    .stat-pill { padding: 2px 7px; border-radius: 5px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-    #vlanBanner {
-      position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 15;
-      display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px;
-      border: 1px solid rgba(16,185,129,0.5); background: var(--card); box-shadow: 0 6px 20px rgba(0,0,0,0.28);
-    }
-    #vlanBannerClear {
-      padding: 2px 8px; border-radius: 999px; border: none; background: rgba(16,185,129,0.18);
-      color: #10b981; font-weight: 600; font-size: 11px; cursor: pointer;
-    }
+
+    /* ---------- Drawer ---------- */
     #infoDrawer {
-      position: absolute; top: 12px; left: 12px; bottom: 96px; width: 520px; max-width: calc(100% - 24px);
-      display: flex; flex-direction: column; border-radius: 12px; border: 1px solid var(--border);
-      background: var(--card); box-shadow: 0 16px 40px rgba(0,0,0,0.38); overflow: hidden; z-index: 22;
+      position: absolute; top: 14px; left: 14px; bottom: 110px; width: 540px; max-width: calc(100% - 28px);
+      display: flex; flex-direction: column; overflow: hidden; z-index: 22;
     }
-    .dr-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--border); background: rgba(148,163,184,0.06); }
-    .dr-ctrl { padding: 8px 12px; border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-    .dr-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
-    .dr-card { padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: rgba(148,163,184,0.05); }
+    .dr-hd { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 14px 16px 12px; border-bottom: 1px solid var(--border); }
+    #drawerTitle { font-size: 17px !important; font-weight: 800 !important; font-variation-settings: "wdth" 110; }
+    .dr-ctrl { padding: 10px 14px; border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .dr-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .dr-card { padding: 11px 12px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg); }
     .dr-card.clickable { cursor: pointer; }
     .dr-card.clickable:hover { border-color: var(--accent); }
-    .dr-card.selected { border-color: #10b981; background: rgba(16,185,129,0.10); }
-    .sf-btn { padding: 3px 8px; border-radius: 5px; border: 1px solid var(--border); background: transparent; color: var(--muted); font-size: 11px; cursor: pointer; }
-    .sf-btn.active { border-color: var(--accent); background: rgba(56,189,248,0.16); color: var(--fg); font-weight: 600; }
-    .mini-btn { padding: 2px 7px; border-radius: 5px; border: 1px solid var(--border); background: var(--card); color: var(--fg); font-size: 11px; cursor: pointer; }
+    .dr-card.selected { border-color: var(--wifi); background: color-mix(in srgb, var(--wifi) 10%, var(--bg)); }
+    .sf-btn { padding: 4px 9px; border-radius: 6px; border: 1px solid var(--border); background: transparent; color: var(--muted); font-size: 12px; cursor: pointer; }
+    .sf-btn.active { border-color: var(--accent); background: var(--accent-soft); color: var(--fg); font-weight: 700; }
+    .mini-btn { padding: 3px 9px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); font-size: 12px; cursor: pointer; }
     .mini-btn:hover { border-color: var(--accent); }
-    .dr-list { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
-    .dr-row { width: 100%; text-align: left; background: transparent; border: none; border-bottom: 1px solid var(--border); color: var(--fg); padding: 7px 10px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .dr-list { border: 1px solid var(--border); border-radius: 9px; overflow: hidden; background: var(--bg); }
+    .dr-row { width: 100%; text-align: left; background: transparent; border: none; border-bottom: 1px solid var(--border); color: var(--fg); padding: 8px 11px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; }
     .dr-row:last-child { border-bottom: none; }
-    .dr-row:hover { background: rgba(148,163,184,0.10); }
-    .acl-box { padding: 7px 9px; border-radius: 6px; background: var(--bg); border: 1px solid var(--border); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; line-height: 1.5; }
+    .dr-row:hover { background: var(--accent-soft); }
+    .acl-box { padding: 8px 10px; border-radius: 7px; background: var(--card); border: 1px solid var(--border); font-family: var(--mono); font-size: 11px; line-height: 1.55; }
+
+    .seg button, .nav-tab, .fg-btn { white-space: nowrap; }
+    @media (max-width: 760px) {
+      header { padding: 8px 10px; gap: 8px; }
+      .brand p, .hint, .nav-stats, .seg-label, .legend .sep { display: none; }
+      .brand h1 { font-size: 17px; }
+      .tools { gap: 6px; }
+      .search-wrap { flex: 1 1 100%; }
+      .search-wrap input { width: 100%; }
+      nav#navMenuBar { padding: 0 6px; }
+      .nav-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+      .fg-btn span:not(.mono) { display: none; }
+      .bottom-dock { left: 8px; right: 8px; bottom: 8px; }
+      #inspector { width: auto; left: 14px; top: auto; bottom: 14px; max-height: 45%; }
+      #infoDrawer { bottom: 14px; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
   </style>
 </head>
 <body>
   <header>
-    <div class="row">
-      <span class="dot"></span>
-      <span class="title">San Isidro College — Advanced Networking Project</span>
-      <span class="muted" style="font-size:11.5px">by <strong>Bryan C. Flores</strong> · Instructor: <strong>Ruben Alce, MAED ICT</strong></span>
-      <span class="muted mono">148 devices · 194 links</span>
+    <div class="brand">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+        <rect x="0.5" y="0.5" width="33" height="33" rx="8" fill="none" stroke="var(--border)" />
+        <g stroke="var(--accent)" stroke-width="1.8" fill="none" stroke-linecap="round">
+          <path d="M17 9 V14 M9 19 V16 H25 V19 M9 19 V22 M25 19 V22 M17 16 V22" />
+        </g>
+        <circle cx="17" cy="8" r="2.6" fill="var(--accent)" />
+        <circle cx="9" cy="24" r="2.2" fill="var(--fg)" /><circle cx="17" cy="24" r="2.2" fill="var(--fg)" /><circle cx="25" cy="24" r="2.2" fill="var(--fg)" />
+      </svg>
+      <div style="min-width:0">
+        <h1>San Isidro College</h1>
+        <p>Campus network for SRWE, built by <strong>Bryan C. Flores</strong>. Instructor: <strong>Ruben Alce, MAED ICT</strong>. <span class="mono">148</span> devices, <span class="mono">194</span> links.</p>
+      </div>
     </div>
-    <div class="row">
+    <div class="tools">
       <div class="search-wrap">
-        <input id="searchInput" type="text" placeholder="Search device, IP, VLAN, zone…" />
-        <button id="clearSearch" class="hidden" title="Clear">×</button>
+        <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M11 11 L14.5 14.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <input id="searchInput" type="text" placeholder="Find a device, IP, VLAN or building" aria-label="Search devices" />
+        <button id="clearSearch" class="hidden" title="Clear search" aria-label="Clear search">×</button>
       </div>
-      <select id="cableMode">
-        <option value="dim" selected>Cables: Dim idle</option>
-        <option value="all">Cables: Full</option>
-        <option value="hover">Cables: Hover only</option>
-      </select>
-      <label class="pill"><input id="toggleZones" type="checkbox" checked />Zones</label>
-      <label class="pill" title="When ON, released devices smoothly spring back to their Packet Tracer positions"><input id="toggleSpring" type="checkbox" checked />Spring back</label>
-      <button id="btnTheme" class="pill" style="font-weight:600" title="Toggle Dark / Light mode"><span id="themeIcon">🌙</span><span id="themeLabel">Dark</span></button>
-      <div class="zoom-group">
-        <button id="btnZoomOut" title="Zoom out">−</button>
+      <div class="seg" role="group" aria-label="Layout">
+        <span class="seg-label">Layout</span>
+        <button id="btnLayoutMap" data-layout="map" aria-pressed="true" title="Devices where they sit in Packet Tracer, grouped by building (M)">Campus map</button>
+        <button id="btnLayoutTiers" data-layout="tiers" aria-pressed="false" title="Internet down to endpoints, one row per network tier (H)">Hierarchy</button>
+      </div>
+      <div class="seg" role="group" aria-label="Focus style">
+        <span class="seg-label">On click</span>
+        <button data-focus="tree" aria-pressed="true" title="Uplinks above, downlinks below">Tree</button>
+        <button data-focus="orbit" aria-pressed="false" title="Neighbors in rings around the device">Rings</button>
+      </div>
+      <div class="seg" role="group" aria-label="Zoom">
+        <button id="btnZoomOut" title="Zoom out" aria-label="Zoom out">−</button>
         <span id="zoomLabel" class="mono">100%</span>
-        <button id="btnZoomIn" title="Zoom in">+</button>
-        <button id="btnFit" class="fit" title="Fit canvas (0)">Fit</button>
+        <button id="btnZoomIn" title="Zoom in" aria-label="Zoom in">+</button>
+        <button id="btnFit" title="Fit everything (0)">Fit</button>
       </div>
+      <button id="btnTheme" class="icon-btn" title="Switch light or dark">
+        <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1.8 A6.2 6.2 0 0 1 8 14.2 Z" fill="currentColor"/></svg>
+        <span id="themeLabel">Light</span><span id="themeIcon" class="hidden"></span>
+      </button>
     </div>
   </header>
 
   <nav id="navMenuBar">
     <div id="navTabs" class="nav-tabs">
-      <button data-nav="canvas" class="nav-tab active">Canvas</button>
-      <button data-nav="vlans" class="nav-tab">VLANs &amp; Subnets <span class="mono" style="font-size:10px;opacity:0.75">43</span></button>
-      <button data-nav="ips" class="nav-tab">IP Addressing <span class="mono" style="font-size:10px;opacity:0.75">170</span></button>
-      <button data-nav="routing" class="nav-tab">Routing &amp; WAN</button>
-      <button data-nav="security" class="nav-tab">Security &amp; ACLs</button>
-      <button data-nav="services" class="nav-tab">Services &amp; Wi-Fi</button>
+      <button data-nav="canvas" class="nav-tab active">Topology</button>
+      <button data-nav="vlans" class="nav-tab">VLANs and subnets <span class="count">43</span></button>
+      <button data-nav="ips" class="nav-tab">IP addressing <span class="count">170</span></button>
+      <button data-nav="routing" class="nav-tab">Routing and WAN</button>
+      <button data-nav="security" class="nav-tab">Security and ACLs</button>
+      <button data-nav="services" class="nav-tab">Services and Wi-Fi</button>
     </div>
     <div class="nav-stats">
-      <span class="stat-pill" style="background:rgba(16,185,129,0.14);color:#10b981">OSPF Area 0 · 30 FULL</span>
-      <span class="stat-pill" style="background:rgba(56,189,248,0.14);color:#38bdf8">Rapid-PVST+</span>
-      <span class="stat-pill" style="background:rgba(245,158,11,0.14);color:#f59e0b">17 DHCP Pools</span>
-      <span class="stat-pill" style="background:rgba(99,102,241,0.15);color:#818cf8">HSRP · NAT/PAT</span>
+      <span>OSPF area 0 <b>30 full</b></span>
+      <span>STP <b>Rapid-PVST+</b></span>
+      <span>DHCP <b>17 pools</b></span>
+      <span>Gateway <b>HSRP, NAT/PAT</b></span>
     </div>
   </nav>
 
   <div id="stageWrap">
-    <canvas id="netCanvas"></canvas>
+    <canvas id="netCanvas" aria-label="Network topology canvas"></canvas>
 
-    <div id="vlanBanner" class="hidden">
+    <div id="vlanBanner" class="panel hidden">
       <span class="dot"></span>
       <strong id="vlanBannerText"></strong>
       <button id="vlanBannerClear">Clear</button>
     </div>
 
-    <aside id="infoDrawer" class="hidden">
+    <aside id="infoDrawer" class="panel hidden">
       <div class="dr-hd">
         <div style="min-width:0">
-          <div id="drawerTitle" style="font-weight:700;font-size:13.5px"></div>
-          <div id="drawerSub" class="muted" style="font-size:11px;margin-top:2px"></div>
+          <div id="drawerTitle"></div>
+          <div id="drawerSub" class="muted" style="font-size:12px;margin-top:3px"></div>
         </div>
-        <button id="drawerClose" class="close-btn" title="Close (Esc)">✕</button>
+        <button id="drawerClose" class="close-btn" title="Close (Esc)" aria-label="Close">✕</button>
       </div>
       <div id="drawerControls" class="dr-ctrl hidden"></div>
       <div id="drawerBody" class="dr-body"></div>
     </aside>
 
-    <div id="focusPill" class="hidden">
+    <div id="focusPill" class="panel hidden">
       <img id="focusPillIcon" alt="" />
       <strong id="focusPillName"></strong>
-      <span class="muted">· Click outside or Esc to spring back</span>
-      <button id="focusPillReset">Spring back</button>
+      <span class="muted pill-hint">Click empty space or press Esc to go back</span>
+      <button id="focusPillReset">Back</button>
     </div>
 
     <div class="bottom-dock">
-      <div id="deviceFilterBar" class="filter-bar"></div>
-      <div class="legend">
+      <div id="deviceFilterBar" class="filter-bar panel"></div>
+      <div class="legend panel">
         <span class="swatch"><span class="line-s"></span>Straight</span>
-        <span class="swatch"><span class="line-c"></span>Cross</span>
+        <span class="swatch"><span class="line-c"></span>Crossover</span>
         <span class="swatch"><span class="line-w"></span>Wireless</span>
-        <span class="muted">| Hover 0.5s: inspect · Click device: gather &amp; focus · Click outside: spring back · Drag: pull &amp; release</span>
+        <span class="sep"></span>
+        <select id="cableMode" aria-label="Cable visibility">
+          <option value="dim" selected>Cables dimmed</option>
+          <option value="all">Cables full</option>
+          <option value="hover">Cables on hover</option>
+        </select>
+        <label title="Building zones on the map, tier bands in the hierarchy"><input id="toggleZones" type="checkbox" checked />Guides</label>
+        <label title="Dragged devices spring back to their place"><input id="toggleSpring" type="checkbox" checked />Spring back</label>
+        <span class="sep hint"></span>
+        <span class="hint">Hover to inspect. Click to focus. Drag to pull.</span>
       </div>
     </div>
 
-    <aside id="inspector" class="hidden">
+    <aside id="inspector" class="panel hidden">
       <div class="insp-hd">
-        <div style="display:flex;align-items:center;gap:8px;min-width:0">
-          <img id="inspIcon" style="width:32px;height:32px;object-fit:contain;flex:0 0 auto" alt="" />
+        <div style="display:flex;align-items:center;gap:10px;min-width:0">
+          <img id="inspIcon" style="width:36px;height:36px;object-fit:contain;flex:0 0 auto" alt="" />
           <div style="min-width:0">
             <h2 id="inspName" class="insp-name"></h2>
-            <div id="inspMeta" class="muted" style="margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
+            <div id="inspMeta" class="muted" style="margin-top:2px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
           </div>
         </div>
         <div style="display:flex;align-items:center;gap:4px;flex:0 0 auto">
           <span id="inspPinBadge" class="badge b-pin hidden">Focused</span>
-          <button id="inspClose" class="close-btn" title="Spring back (Esc)">✕</button>
+          <button id="inspClose" class="close-btn" title="Back (Esc)" aria-label="Close">✕</button>
         </div>
       </div>
       <div id="inspIps" class="insp-ips mono hidden"></div>
+      <div id="inspPlan" class="insp-plan hidden"></div>
       <div class="insp-sub">
         <span id="inspConnTitle">Connected to (0)</span>
-        <span style="font-size:11px">Click neighbor to jump</span>
+        <span>Click one to jump</span>
       </div>
       <div id="inspConns"></div>
     </aside>
 
-    <div id="searchDrop" class="hidden"></div>
+    <div id="searchDrop" class="panel hidden"></div>
   </div>
 
 <script>
@@ -406,7 +465,7 @@ function renderFilterBar() {
   filterBar.innerHTML = FILTER_GROUPS.map(g => {
     const cnt = nodes.filter(n => g.kinds.includes(n.kind)).length;
     const isSel = activeFilterKinds && g.kinds.every(k => activeFilterKinds.includes(k));
-    return `<button data-fg="${g.id}" class="fg-btn ${isSel ? 'active' : ''}"><img src="${SPRITE_URLS[g.id] || SPRITE_URLS.pc}" alt="" /><span>${g.label}</span><span class="mono" style="font-size:10px;opacity:0.75">(${cnt})</span></button>`;
+    return `<button data-fg="${g.id}" title="${g.label}" aria-label="${g.label}" class="fg-btn ${isSel ? 'active' : ''}"><img src="${SPRITE_URLS[g.id] || SPRITE_URLS.pc}" alt="" /><span>${g.label}</span><span class="mono" style="font-size:10px;opacity:0.75">(${cnt})</span></button>`;
   }).join('');
 }
 filterBar.addEventListener('click', ev => {
@@ -444,6 +503,311 @@ let dragNode = null, dragOffsetX = 0, dragOffsetY = 0, dragMoved = false, pointe
 let isPanning = false, panStartX = 0, panStartY = 0, camStartX = 0, camStartY = 0;
 let cableMode = 'dim', showZones = true, springEnabled = true;
 
+// ===================== Hierarchy (tiers) layout =====================
+// Tier = hop distance from the ISP router, so rows follow the real cabling:
+// Internet → Edge → Core → Distribution → Access → Endpoints.
+const TIER_LABELS = ['Internet', 'Edge', 'Core', 'Distribution', 'Access'];
+const tierOf = new Array(nodes.length).fill(-1), treeParent = new Array(nodes.length).fill(-1);
+const componentRoots = [];
+(() => {
+  const bfs = (start, d0) => {
+    const q = [start]; tierOf[start] = d0; componentRoots.push(start);
+    while (q.length) {
+      const u = q.shift();
+      const peers = [...new Set(nodes[u].adj.map(e => e.peer))].sort((a, b) => a - b);
+      for (const v of peers) if (tierOf[v] < 0) { tierOf[v] = Math.min(6, tierOf[u] + 1); treeParent[v] = u; q.push(v); }
+    }
+  };
+  const root = nodes.find(n => n.name === 'WAN-ISP-01') || nodes.find(n => n.kind === 'router') || nodes[0];
+  bfs(root.id, 0);
+  const ROLE_TIER = { core: 2, router: 3, dsw: 3, asw: 4, wlc: 4, server: 4 };
+  const rest = nodes.filter(n => tierOf[n.id] < 0)
+    .sort((a, b) => ((ROLE_TIER[a.kind] ?? 5) - (ROLE_TIER[b.kind] ?? 5)) || a.id - b.id);
+  for (const n of rest) if (tierOf[n.id] < 0) bfs(n.id, ROLE_TIER[n.kind] ?? 5);
+})();
+const treeKids = nodes.map(() => []);
+for (const n of nodes) if (treeParent[n.id] >= 0) treeKids[treeParent[n.id]].push(n.id);
+
+const KIND_ORDER = { router: 0, core: 1, dsw: 2, asw: 3, wlc: 4, server: 5, ap: 6, lap: 7, pc: 8, laptop: 9, printer: 10, tv: 11, cam: 12 };
+const HL = { top: 150, rowGap: 250, colW: 172, pairW: 200, unitGap: 22, listTop: 158, listStep: 102, indent: 50, trunkDX: -66, labelGutter: 600, isoGap: 240 };
+const tierY = t => HL.top + t * HL.rowGap;
+const listInfo = new Map(); // link id -> { parent, child, dx } for file-tree style endpoint lists
+
+function computeHierarchy() {
+  const pos = nodes.map(n => ({ x: n.homeX, y: n.homeY }));
+  const pairKey = id => tierOf[id] + '|' + nodes[id].name.replace(/-0\d$/, '');
+  const groupUnits = ids => {
+    const map = new Map();
+    for (const id of ids) { const k = pairKey(id); if (!map.has(k)) map.set(k, []); map.get(k).push(id); }
+    const units = [...map.values()].map(m => m.sort((a, b) => nodes[a].name.localeCompare(nodes[b].name)));
+    units.sort((a, b) => {
+      const na = nodes[a[0]], nb = nodes[b[0]];
+      return (KIND_ORDER[na.kind] - KIND_ORDER[nb.kind]) || na.zone.localeCompare(nb.zone) || na.name.localeCompare(nb.name);
+    });
+    return units.map(members => ({ members }));
+  };
+  const listOf = id => {
+    const out = [];
+    const kids = [...treeKids[id]].sort((a, b) => (KIND_ORDER[nodes[a].kind] - KIND_ORDER[nodes[b].kind]) || nodes[a].name.localeCompare(nodes[b].name));
+    for (const k of kids) {
+      out.push({ id: k, parent: id, depth: 1 });
+      const gk = [...treeKids[k]].sort((a, b) => nodes[a].name.localeCompare(nodes[b].name));
+      for (const g of gk) out.push({ id: g, parent: k, depth: 2 });
+    }
+    return out;
+  };
+  const measure = u => {
+    const t = tierOf[u.members[0]];
+    u.stack = t >= 4;
+    if (u.stack) {
+      u.lists = u.members.map(listOf);
+      u.w = u.members.length * HL.colW;
+      u.children = [];
+      return u.w;
+    }
+    const kidIds = [];
+    for (const m of u.members) for (const k of treeKids[m]) kidIds.push(k);
+    u.children = groupUnits(kidIds);
+    const cw = u.children.reduce((s, c) => s + measure(c), 0) + Math.max(0, u.children.length - 1) * HL.unitGap;
+    u.w = Math.max(u.members.length * HL.pairW, cw);
+    return u.w;
+  };
+  let maxY = 0;
+  const place = (u, x0) => {
+    const t = tierOf[u.members[0]], y = tierY(t);
+    if (u.stack) {
+      u.members.forEach((m, i) => {
+        const mx = x0 + HL.colW * (i + 0.5);
+        pos[m] = { x: mx, y }; maxY = Math.max(maxY, y);
+        u.lists[i].forEach((it, j) => {
+          const iy = y + HL.listTop + j * HL.listStep;
+          pos[it.id] = { x: mx + 10 + (it.depth - 1) * HL.indent, y: iy };
+          maxY = Math.max(maxY, iy);
+          for (const e of nodes[it.id].adj) if (e.peer === it.parent) listInfo.set(e.link.id, { parent: it.parent, child: it.id, dx: it.depth === 1 ? HL.trunkDX : 0 });
+        });
+      });
+      return;
+    }
+    const cx = x0 + u.w / 2;
+    u.members.forEach((m, i) => { pos[m] = { x: cx + (i - (u.members.length - 1) / 2) * HL.pairW, y }; });
+    const cw = u.children.reduce((s, c) => s + c.w, 0) + Math.max(0, u.children.length - 1) * HL.unitGap;
+    let x = x0 + (u.w - cw) / 2;
+    for (const c of u.children) { place(c, x); x += c.w + HL.unitGap; }
+  };
+
+  const roots = componentRoots.map(r => ({ members: [r] }));
+  let x = 0, isoBox = null;
+  roots.forEach((r, i) => {
+    measure(r);
+    if (i === 1) x += HL.isoGap;
+    const before = maxY;
+    place(r, x);
+    if (i >= 1) {
+      const ids = [];
+      const walk = id => { ids.push(id); for (const k of treeKids[id]) walk(k); };
+      walk(r.members[0]);
+      const xs = ids.map(id => pos[id].x), ys = ids.map(id => pos[id].y);
+      const b = { x0: Math.min(...xs) - 110, y0: Math.min(...ys) - 120, x1: Math.max(...xs) + 110, y1: Math.max(...ys) + 90 };
+      isoBox = isoBox ? { x0: Math.min(isoBox.x0, b.x0), y0: Math.min(isoBox.y0, b.y0), x1: Math.max(isoBox.x1, b.x1), y1: Math.max(isoBox.y1, b.y1) } : b;
+    }
+    x += r.w + HL.unitGap * 2;
+    void before;
+  });
+
+  const maxTier = Math.max(...tierOf);
+  const countAt = t => nodes.filter(n => tierOf[n.id] === t).length;
+  const bands = [];
+  for (let t = 0; t <= Math.min(4, maxTier); t++) {
+    bands.push({ i: t, label: TIER_LABELS[t], y0: tierY(t) - HL.rowGap / 2, y1: t === 4 ? tierY(4) + 80 : tierY(t) + HL.rowGap / 2, count: countAt(t) });
+  }
+  const epCount = nodes.filter(n => tierOf[n.id] >= 5).length;
+  bands.push({ i: 5, label: 'Endpoints', y0: tierY(4) + 80, y1: maxY + 110, count: epCount });
+
+  const world = { minX: -HL.labelGutter, minY: tierY(0) - HL.rowGap / 2, maxX: x + 60, maxY: maxY + 110 };
+  return { pos, bands, world, isoBox };
+}
+
+let layoutMode = 'map', focusStyle = 'tree', HIER = null;
+const MAP_POS = nodes.map(n => ({ x: n.homeX, y: n.homeY }));
+const MAP_WORLD = { ...WORLD };
+const prefersReducedMotion = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+function setLayoutMode(mode, animate = true) {
+  if (mode !== 'map' && mode !== 'tiers') mode = 'map';
+  if (mode === 'tiers' && !HIER) HIER = computeHierarchy();
+  if (prefersReducedMotion()) animate = false;
+  releaseGathered(); pinnedId = null; savedCam = null; hoveredId = null;
+  layoutMode = mode;
+  const P = mode === 'tiers' ? HIER.pos : MAP_POS;
+  for (const n of nodes) {
+    n.homeX = P[n.id].x; n.homeY = P[n.id].y; n.targetX = n.homeX; n.targetY = n.homeY;
+    if (animate) n.springing = true; else { n.x = n.homeX; n.y = n.homeY; n.vx = n.vy = 0; n.springing = false; }
+  }
+  Object.assign(WORLD, mode === 'tiers' ? HIER.world : MAP_WORLD);
+  document.querySelectorAll('[data-layout]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.layout === mode)));
+  try { localStorage.setItem('sic_canvas_layout', mode); } catch (_) {}
+  if (resize._init) {
+    if (animate) { const fit = getFitCam(); springCameraTo(fit.cx, fit.cy, fit.scale); }
+    else fitToView(false);
+  }
+  updateInspector();
+}
+
+function setFocusStyle(style) {
+  focusStyle = style === 'orbit' ? 'orbit' : 'tree';
+  document.querySelectorAll('[data-focus]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.focus === focusStyle)));
+  try { localStorage.setItem('sic_canvas_focus', focusStyle); } catch (_) {}
+  if (pinnedId !== null) focusDevice(pinnedId, true);
+}
+
+// Focus as a small tree: uplinks above, peers beside, downlinks below, 2-hop devices one row further out.
+function gatherTree(center) {
+  const cT = tierOf[center.id], cx = center.homeX, cy = center.homeY;
+  const sgn = v => (v > 0 ? 1 : v < 0 ? -1 : 0);
+  const seen = new Set([center.id]), n1 = [];
+  for (const e of center.adj) if (!seen.has(e.peer)) { seen.add(e.peer); n1.push(e.peer); }
+  if (!n1.length) return;
+  const rowOf = new Map();
+  for (const id of n1) rowOf.set(id, sgn(tierOf[id] - cT));
+  const n2 = [], via = new Map();
+  for (const p of n1) for (const e of nodes[p].adj) {
+    const g = e.peer;
+    if (seen.has(g)) continue;
+    if (!via.has(g)) { via.set(g, []); n2.push(g); }
+    via.get(g).push(p);
+  }
+  for (const g of n2) {
+    const p = via.get(g)[0], pr = rowOf.get(p);
+    let r = pr + sgn(tierOf[g] - tierOf[p]);
+    if (pr === 0 && r === 0) r = sgn(tierOf[g] - cT) || 1;
+    rowOf.set(g, Math.max(-2, Math.min(2, r)));
+  }
+  const set = (id, x, y) => { const n = nodes[id]; n.targetX = x; n.targetY = y; n.springing = true; };
+  const isN1 = id => gatheredIds.has(id);
+  for (const id of n1) gatheredIds.add(id);
+  for (const id of n2) grandchildIds.add(id);
+
+  const placeRow = (ids, yStart, dir, spacing, maxPer, subGap) => {
+    if (!ids.length) return yStart;
+    const nRows = Math.ceil(ids.length / maxPer), per = Math.ceil(ids.length / nRows);
+    for (let r = 0; r < nRows; r++) {
+      const chunk = ids.slice(r * per, (r + 1) * per), w = (chunk.length - 1) * spacing;
+      chunk.forEach((id, i) => set(id, cx - w / 2 + i * spacing, yStart + dir * r * subGap));
+    }
+    return yStart + dir * (nRows - 1) * subGap;
+  };
+  const byHomeX = (a, b) => nodes[a].homeX - nodes[b].homeX || nodes[a].name.localeCompare(nodes[b].name);
+  const bary = id => { const ps = via.get(id).filter(p => isN1(p)); return ps.reduce((s, p) => s + nodes[p].targetX, 0) / (ps.length || 1); };
+  const row = r => [...rowOf.entries()].filter(([, v]) => v === r).map(([k]) => k);
+
+  // Row 0: same-tier peers, nearest first on each side
+  const r0 = row(0).sort((a, b) => (isN1(b) - isN1(a)) || Math.abs(nodes[a].homeX - cx) - Math.abs(nodes[b].homeX - cx));
+  let li = 0, ri = 0;
+  for (const id of r0) {
+    const left = nodes[id].homeX < cx ? (li <= ri) : (li < ri);
+    const k = left ? ++li : ++ri;
+    set(id, cx + (left ? -1 : 1) * k * (isN1(id) ? 190 : 150), cy);
+  }
+  // Rows ±1 (direct links), then ±2 (2-hop) ordered under their parents
+  for (const dir of [-1, 1]) {
+    const near = row(dir).sort((a, b) => (isN1(b) - isN1(a)) || byHomeX(a, b));
+    const nearN1 = near.filter(isN1), nearN2 = near.filter(id => !isN1(id));
+    let y = cy + dir * 270;
+    y = placeRow(nearN1, y, dir, 178, 10, 140);
+    if (nearN2.length) y = placeRow(nearN2.sort((a, b) => bary(a) - bary(b)), y + dir * (nearN1.length ? 150 : 0), dir, 134, 14, 120);
+    const far = row(2 * dir).sort((a, b) => bary(a) - bary(b) || byHomeX(a, b));
+    placeRow(far, y + dir * 230, dir, 134, 14, 120);
+  }
+  focusOrbit = { rx: 0, ry: 0, rx2: 0, ry2: 0 };
+}
+
+// ---------- Link routing: straight / curved on the map, right-angle elbows in trees ----------
+function inFocusSets(id) { return id === pinnedId || gatheredIds.has(id) || grandchildIds.has(id); }
+function linkRoute(l, na, nb) {
+  const treeish = layoutMode === 'tiers' || (pinnedId !== null && focusStyle === 'tree' && inFocusSets(na.id) && inFocusSets(nb.id));
+  if (treeish) {
+    const li = layoutMode === 'tiers' && pinnedId === null ? listInfo.get(l.id) : null;
+    if (li) {
+      const p = nodes[li.parent], c = nodes[li.child], tx = p.x + li.dx;
+      return { kind: 'poly', pts: li.dx ? [{ x: p.x, y: p.y }, { x: tx, y: p.y }, { x: tx, y: c.y }, { x: c.x, y: c.y }] : [{ x: p.x, y: p.y }, { x: p.x, y: c.y }, { x: c.x, y: c.y }], from: li.parent };
+    }
+    if (Math.abs(nb.y - na.y) > 60) {
+      const up = na.y < nb.y ? na : nb, lo = up === na ? nb : na;
+      const off = (l.slot - (l.totalInPair - 1) / 2) * 9;
+      const ym = up.y + (lo.y - up.y) * 0.5 + ((up.id % 5) - 2) * 8 + off;
+      return { kind: 'poly', pts: [{ x: up.x + off, y: up.y }, { x: up.x + off, y: ym }, { x: lo.x + off, y: ym }, { x: lo.x + off, y: lo.y }], from: up.id };
+    }
+  }
+  const cp = linkControlPoint(l, na, nb);
+  return cp.curved ? { kind: 'quad', p0: na, c: { x: cp.cx, y: cp.cy }, p1: nb, from: na.id } : { kind: 'poly', pts: [{ x: na.x, y: na.y }, { x: nb.x, y: nb.y }], from: na.id };
+}
+function traceLink(ctx, rt, startId) {
+  ctx.beginPath();
+  if (rt.kind === 'quad') {
+    const rev = startId !== undefined && startId !== rt.from;
+    const a = rev ? rt.p1 : rt.p0, b = rev ? rt.p0 : rt.p1;
+    ctx.moveTo(a.x, a.y); ctx.quadraticCurveTo(rt.c.x, rt.c.y, b.x, b.y);
+    return;
+  }
+  const pts = (startId !== undefined && startId !== rt.from) ? [...rt.pts].reverse() : rt.pts;
+  ctx.moveTo(pts[0].x, pts[0].y);
+  for (let i = 1; i < pts.length - 1; i++) {
+    const p = pts[i], q = pts[i + 1], o = pts[i - 1];
+    const r = Math.min(14, Math.hypot(p.x - o.x, p.y - o.y) / 2, Math.hypot(q.x - p.x, q.y - p.y) / 2);
+    if (r > 0.5) ctx.arcTo(p.x, p.y, q.x, q.y, r); else ctx.lineTo(p.x, p.y);
+  }
+  ctx.lineTo(pts[pts.length - 1].x, pts[pts.length - 1].y);
+}
+function routePoint(rt, t, startId) {
+  if (rt.kind === 'quad') {
+    const rev = startId !== undefined && startId !== rt.from, tt = rev ? 1 - t : t;
+    return quadPoint(tt, rt.p0.x, rt.p0.y, rt.c.x, rt.c.y, rt.p1.x, rt.p1.y);
+  }
+  const pts = (startId !== undefined && startId !== rt.from) ? [...rt.pts].reverse() : rt.pts;
+  let total = 0; const seg = [];
+  for (let i = 1; i < pts.length; i++) { const d = Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y); seg.push(d); total += d; }
+  let want = total * t;
+  for (let i = 0; i < seg.length; i++) {
+    if (want <= seg[i] || i === seg.length - 1) { const f = seg[i] ? Math.min(1, want / seg[i]) : 0; return { x: pts[i].x + (pts[i + 1].x - pts[i].x) * f, y: pts[i].y + (pts[i + 1].y - pts[i].y) * f }; }
+    want -= seg[i];
+  }
+  return pts[pts.length - 1];
+}
+function routeLength(rt) {
+  if (rt.kind === 'quad') return Math.hypot(rt.p1.x - rt.p0.x, rt.p1.y - rt.p0.y);
+  let s = 0; for (let i = 1; i < rt.pts.length; i++) s += Math.hypot(rt.pts[i].x - rt.pts[i - 1].x, rt.pts[i].y - rt.pts[i - 1].y); return s;
+}
+
+function drawTierBands(ctx, th, alpha) {
+  if (!HIER) return;
+  ctx.save();
+  const x0 = WORLD.minX, w = WORLD.maxX - WORLD.minX;
+  for (const b of HIER.bands) {
+    ctx.globalAlpha = alpha;
+    if (b.i % 2 === 1) { ctx.fillStyle = th.isLight ? 'rgba(23,33,43,0.035)' : 'rgba(255,255,255,0.025)'; ctx.fillRect(x0, b.y0, w, b.y1 - b.y0); }
+    ctx.beginPath(); ctx.moveTo(x0, b.y0); ctx.lineTo(x0 + w, b.y0);
+    ctx.strokeStyle = th.border; ctx.lineWidth = 1.5; ctx.stroke();
+    const yMid = b.i === 5 ? b.y0 + 150 : (b.y0 + b.y1) / 2;
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    if ('fontStretch' in ctx) ctx.fontStretch = 'condensed';
+    ctx.font = '800 118px ' + CANVAS_SANS;
+    ctx.fillStyle = th.fg; ctx.globalAlpha = alpha * (th.isLight ? 0.13 : 0.11);
+    ctx.fillText(b.label, x0 + 48, yMid - 6);
+    ctx.font = '600 24px ' + CANVAS_SANS; ctx.globalAlpha = alpha * 0.9; ctx.fillStyle = th.muted;
+    ctx.fillText(`${b.count} device${b.count === 1 ? '' : 's'}`, x0 + 54, yMid + 62);
+    ctx.fillStyle = th.accent; ctx.fillRect(x0 + 54, yMid + 86, 28, 3);
+  }
+  if (HIER.isoBox) {
+    const b = HIER.isoBox;
+    ctx.globalAlpha = alpha;
+    roundRect(ctx, b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0, 16);
+    ctx.setLineDash([10, 8]); ctx.strokeStyle = th.muted; ctx.lineWidth = 1.6; ctx.stroke(); ctx.setLineDash([]);
+    ctx.font = '700 18px ' + CANVAS_SANS; ctx.fillStyle = th.muted; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+    ctx.fillText('Not uplinked to the campus', b.x0 + 6, b.y0 - 10);
+  }
+  ctx.restore();
+}
+
 let themePref = null, cachedTheme = null;
 function computeThemeColors() {
   const cs = getComputedStyle(document.documentElement);
@@ -453,13 +817,16 @@ function computeThemeColors() {
     bg: cs.getPropertyValue('--bg').trim() || (isLight ? '#f8fafc' : '#0b1120'),
     fg: cs.getPropertyValue('--fg').trim() || (isLight ? '#0f172a' : '#f1f5f9'),
     muted: cs.getPropertyValue('--muted').trim() || (isLight ? '#64748b' : '#94a3b8'),
-    border: cs.getPropertyValue('--border').trim() || (isLight ? '#cbd5e1' : '#26334a')
+    border: cs.getPropertyValue('--border').trim() || (isLight ? '#cbd5e1' : '#26334a'),
+    accent: cs.getPropertyValue('--accent').trim() || '#ffb23f',
+    copper: cs.getPropertyValue('--copper').trim() || '#7fa6c8',
+    cross: cs.getPropertyValue('--cross').trim() || '#b38cff',
+    wifi: cs.getPropertyValue('--wifi').trim() || '#4acb8f'
   };
 }
 function updateThemeButton() {
   const ic = document.getElementById('themeIcon'), lb = document.getElementById('themeLabel');
   if (!ic || !lb || !cachedTheme) return;
-  ic.textContent = cachedTheme.isLight ? '🌙' : '☀️';
   lb.textContent = cachedTheme.isLight ? 'Dark' : 'Light';
 }
 function applyTheme(mode) {
@@ -470,6 +837,13 @@ function applyTheme(mode) {
   cachedTheme = computeThemeColors();
   updateThemeButton();
 }
+const CANVAS_SANS = 'Archivo, ui-sans-serif, system-ui, sans-serif';
+function hexA(hex, a) {
+  const h = String(hex).replace('#', ''), v = h.length === 3 ? h.split('').map(c => c + c).join('') : h;
+  const n = parseInt(v, 16); if (Number.isNaN(n)) return `rgba(255,178,63,${a})`;
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+}
+function acc(a) { return hexA(getThemeColors().accent, a); }
 function getThemeColors() {
   if (!cachedTheme) { cachedTheme = computeThemeColors(); updateThemeButton(); }
   return cachedTheme;
@@ -485,8 +859,9 @@ if (window.matchMedia) {
   if (mq.addEventListener) mq.addEventListener('change', () => { if (!themePref) { cachedTheme = computeThemeColors(); updateThemeButton(); } });
 }
 
+function dockHeight() { const d = document.querySelector('.bottom-dock'); return d ? d.offsetHeight : 80; }
 function getFitCam() {
-  const padTop = 22, padSide = 24, padBot = 68, ww = WORLD.maxX - WORLD.minX, wh = WORLD.maxY - WORLD.minY;
+  const padTop = 22, padSide = 24, padBot = dockHeight() + 14, ww = WORLD.maxX - WORLD.minX, wh = WORLD.maxY - WORLD.minY;
   const scale = Math.max(0.14, Math.min(2.2, Math.min((viewW - padSide * 2) / ww, (viewH - padTop - padBot) / wh)));
   return { cx: WORLD.minX + ww * 0.5, cy: WORLD.minY + wh * 0.5 + (padBot - padTop) * 0.5 / scale, scale };
 }
@@ -627,7 +1002,7 @@ function drawWanCloud(ctx, th) {
   if (!RAW.CLOUD) return;
   const [x, y, w, h, title] = RAW.CLOUD;
   ctx.save();
-  ctx.shadowColor = th.isLight ? 'rgba(14,165,233,0.18)' : 'rgba(56,189,248,0.22)';
+  ctx.shadowColor = hexA(th.copper, th.isLight ? 0.18 : 0.22);
   ctx.shadowBlur = 24;
   ctx.shadowOffsetY = 6;
   traceCloudPath(ctx, x, y, w, h);
@@ -636,14 +1011,14 @@ function drawWanCloud(ctx, th) {
     grad.addColorStop(0, 'rgba(224,242,254,0.92)');
     grad.addColorStop(1, 'rgba(186,230,253,0.72)');
   } else {
-    grad.addColorStop(0, 'rgba(14,165,233,0.22)');
-    grad.addColorStop(1, 'rgba(2,132,199,0.09)');
+    grad.addColorStop(0, hexA(th.copper, 0.22));
+    grad.addColorStop(1, hexA(th.copper, 0.09));
   }
   ctx.fillStyle = grad;
   ctx.fill();
   ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
 
-  ctx.strokeStyle = th.isLight ? 'rgba(2,132,199,0.72)' : 'rgba(56,189,248,0.75)';
+  ctx.strokeStyle = hexA(th.copper, th.isLight ? 0.72 : 0.75);
   ctx.lineWidth = 2.8;
   ctx.stroke();
 
@@ -652,16 +1027,16 @@ function drawWanCloud(ctx, th) {
   ctx.scale(0.93, 0.91);
   ctx.translate(-(x + w * 0.5), -(y + h * 0.5));
   traceCloudPath(ctx, x, y, w, h);
-  ctx.strokeStyle = th.isLight ? 'rgba(14,165,233,0.34)' : 'rgba(125,211,252,0.28)';
+  ctx.strokeStyle = hexA(th.copper, th.isLight ? 0.34 : 0.28);
   ctx.setLineDash([7, 6]);
   ctx.lineWidth = 1.4;
   ctx.stroke();
   ctx.restore();
 
-  ctx.font = '800 15px ui-sans-serif, system-ui, sans-serif';
+  ctx.font = '800 15px Archivo, ui-sans-serif, system-ui, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillStyle = th.isLight ? '#0369a1' : '#7dd3fc';
+  ctx.fillStyle = th.copper;
   ctx.fillText('☁  ' + title, x + w * 0.52, y + h * 0.30);
   ctx.restore();
 }
@@ -727,7 +1102,8 @@ function draw(now) {
   }
   const zoneAlpha = (zName) => hasFocus ? (focusedZones.has(zName) ? 0.22 : 0.055) : (hasFilter ? (focusedZones.has(zName) ? 0.88 : 0.14) : 1);
 
-  if (showZones) {
+  if (showZones && layoutMode === 'tiers') drawTierBands(ctx, th, hasFocus ? 0.4 : (hasFilter ? 0.6 : 1));
+  if (showZones && layoutMode === 'map') {
     ctx.save();
     for (const [x, y, w, h, zName, tone] of RAW.OB) {
       if (x + w < vMinX || x > vMaxX || y + h < vMinY || y > vMaxY) continue;
@@ -748,7 +1124,7 @@ function draw(now) {
       if (x + 260 < vMinX || x > vMaxX || y + 30 < vMinY || y > vMaxY) continue;
       ctx.globalAlpha = zoneAlpha(N_ZONE[i]);
       const isHeader = RAW.OB.some(ob => ob[4] === txt);
-      ctx.font = isHeader ? '800 15px ui-sans-serif, system-ui, sans-serif' : '700 12px ui-sans-serif, system-ui, sans-serif';
+      ctx.font = isHeader ? '800 15px Archivo, ui-sans-serif, system-ui, sans-serif' : '700 12px Archivo, ui-sans-serif, system-ui, sans-serif';
       ctx.fillStyle = isHeader ? (th.isLight ? '#1e293b' : '#e2e8f0') : th.muted;
       ctx.fillText(txt, x, y);
     }
@@ -759,17 +1135,17 @@ function draw(now) {
 
   if (cableMode !== 'hover' && pinnedId === null) {
     ctx.save();
-    const idleAlpha = hasFocus ? 0.018 : (hasFilter ? 0.04 : (cableMode === 'all' ? (th.isLight ? 0.55 : 0.48) : (th.isLight ? 0.24 : 0.20)));
+    const idleBase = hasFocus ? 0.018 : (hasFilter ? 0.04 : (cableMode === 'all' ? (th.isLight ? 0.55 : 0.48) : (th.isLight ? 0.24 : 0.20)));
+    const idleAlpha = (layoutMode === 'tiers' && !hasFocus && !hasFilter) ? Math.min(0.85, idleBase * 2.1) : idleBase;
     for (const l of links) {
       if (hasFocus && (connectedLinks.has(l.id) || secondaryLinks.has(l.id))) continue;
       const na = nodes[l.a], nb = nodes[l.b];
       if ((na.x < vMinX && nb.x < vMinX) || (na.x > vMaxX && nb.x > vMaxX) || (na.y < vMinY && nb.y < vMinY) || (na.y > vMaxY && nb.y > vMaxY)) continue;
-      const cp = linkControlPoint(l, na, nb);
-      ctx.beginPath(); ctx.moveTo(na.x, na.y);
-      if (cp.curved) ctx.quadraticCurveTo(cp.cx, cp.cy, nb.x, nb.y); else ctx.lineTo(nb.x, nb.y);
+      const rt = linkRoute(l, na, nb);
+      traceLink(ctx, rt);
       ctx.globalAlpha = idleAlpha;
-      if (l.cable === 2) { ctx.strokeStyle = '#10b981'; ctx.setLineDash([3, 4]); }
-      else if (l.cable === 1) { ctx.strokeStyle = '#f59e0b'; ctx.setLineDash([6, 4]); }
+      if (l.cable === 2) { ctx.strokeStyle = th.wifi; ctx.setLineDash([3, 4]); }
+      else if (l.cable === 1) { ctx.strokeStyle = th.cross; ctx.setLineDash([6, 4]); }
       else { ctx.strokeStyle = th.isLight ? '#475569' : '#94a3b8'; ctx.setLineDash([]); }
       ctx.lineWidth = 1.8; ctx.stroke();
     }
@@ -801,7 +1177,7 @@ function draw(now) {
     ctx.save();
     ctx.beginPath();
     ctx.ellipse(fn.homeX, fn.homeY, focusOrbit.rx, focusOrbit.ry, 0, 0, Math.PI * 2);
-    ctx.strokeStyle = th.isLight ? 'rgba(2,132,199,0.22)' : 'rgba(56,189,248,0.18)';
+    ctx.strokeStyle = acc(th.isLight ? 0.22 : 0.18);
     ctx.setLineDash([7, 9]); ctx.lineWidth = 1.8; ctx.stroke();
     ctx.restore();
   }
@@ -821,13 +1197,12 @@ function draw(now) {
     ctx.save();
     for (const l of links) {
       if (!secondaryLinks.has(l.id)) continue;
-      const na = nodes[l.a], nb = nodes[l.b], cp = linkControlPoint(l, na, nb);
-      ctx.beginPath(); ctx.moveTo(na.x, na.y);
-      if (cp.curved) ctx.quadraticCurveTo(cp.cx, cp.cy, nb.x, nb.y); else ctx.lineTo(nb.x, nb.y);
+      const na = nodes[l.a], nb = nodes[l.b], rt = linkRoute(l, na, nb);
+      traceLink(ctx, rt);
       ctx.globalAlpha = th.isLight ? 0.30 : 0.25;
-      if (l.cable === 2) { ctx.strokeStyle = '#10b981'; ctx.setLineDash([4, 5]); }
-      else if (l.cable === 1) { ctx.strokeStyle = '#f59e0b'; ctx.setLineDash([7, 5]); }
-      else { ctx.strokeStyle = th.isLight ? '#0284c7' : '#7dd3fc'; ctx.setLineDash([]); }
+      if (l.cable === 2) { ctx.strokeStyle = th.wifi; ctx.setLineDash([4, 5]); }
+      else if (l.cable === 1) { ctx.strokeStyle = th.cross; ctx.setLineDash([7, 5]); }
+      else { ctx.strokeStyle = th.copper; ctx.setLineDash([]); }
       ctx.lineWidth = 1.8;
       ctx.stroke();
     }
@@ -837,18 +1212,16 @@ function draw(now) {
 
   if (hasFocus) {
     for (const e of nodes[activeId].adj) {
-      const l = e.link, na = nodes[l.a], nb = nodes[l.b], cp = linkControlPoint(l, na, nb);
-      const col = l.cable === 2 ? '#10b981' : (l.cable === 1 ? '#f59e0b' : '#38bdf8');
+      const l = e.link, na = nodes[l.a], nb = nodes[l.b], rt = linkRoute(l, na, nb);
+      const col = l.cable === 2 ? th.wifi : (l.cable === 1 ? th.cross : th.accent);
       ctx.save();
-      ctx.beginPath(); ctx.moveTo(na.x, na.y);
-      if (cp.curved) ctx.quadraticCurveTo(cp.cx, cp.cy, nb.x, nb.y); else ctx.lineTo(nb.x, nb.y);
+      traceLink(ctx, rt);
       ctx.strokeStyle = col; ctx.globalAlpha = 0.28; ctx.lineWidth = 9.5; ctx.stroke();
       ctx.globalAlpha = 0.96; ctx.lineWidth = 3.4;
       ctx.setLineDash(l.cable === 2 ? [4, 4] : (l.cable === 1 ? [8, 4] : [])); ctx.stroke();
       const fromNode = nodes[activeId], toNode = nodes[e.peer];
-      ctx.beginPath(); ctx.moveTo(fromNode.x, fromNode.y);
-      if (cp.curved) ctx.quadraticCurveTo(cp.cx, cp.cy, toNode.x, toNode.y); else ctx.lineTo(toNode.x, toNode.y);
-      ctx.strokeStyle = th.isLight ? '#ffffff' : '#e0f2fe'; ctx.globalAlpha = 0.7;
+      traceLink(ctx, rt, activeId); void fromNode; void toNode;
+      ctx.strokeStyle = th.isLight ? '#ffffff' : '#fff4e0'; ctx.globalAlpha = 0.7;
       ctx.lineWidth = 1.9; ctx.setLineDash([7, 22]); ctx.lineDashOffset = -animTime * 52; ctx.stroke();
       ctx.restore();
     }
@@ -863,29 +1236,29 @@ function draw(now) {
     const isFilterHit = !hasFocus && hasFilter && ((activeFilterKinds && activeFilterKinds.includes(n.kind)) || isVlanHit);
     if (isSearchHit || isFilterHit) {
       ctx.beginPath(); ctx.arc(n.x, n.y, n.r + 7, 0, Math.PI * 2);
-      ctx.fillStyle = isSearchHit ? 'rgba(250,204,21,0.24)' : 'rgba(56,189,248,0.18)'; ctx.fill();
-      ctx.strokeStyle = isSearchHit ? '#eab308' : '#38bdf8'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = isSearchHit ? 'rgba(244,114,182,0.22)' : acc(0.18); ctx.fill();
+      ctx.strokeStyle = isSearchHit ? '#f472b6' : th.accent; ctx.lineWidth = 2; ctx.stroke();
     }
     if (state === 'active' || state === 'neighbor') {
       if (state === 'active' && pinnedId === n.id) {
         const pulse = Math.sin(animTime * 3.4) * 2.5;
         ctx.beginPath(); ctx.arc(n.x, n.y, n.r + 16 + pulse * 1.4, 0, Math.PI * 2);
-        ctx.strokeStyle = 'rgba(56,189,248,0.42)'; ctx.lineWidth = 1.6; ctx.stroke();
+        ctx.strokeStyle = acc(0.42); ctx.lineWidth = 1.6; ctx.stroke();
       }
       ctx.beginPath(); ctx.arc(n.x, n.y, n.r + (state === 'active' ? 10 : 7), 0, Math.PI * 2);
-      ctx.fillStyle = state === 'active' ? 'rgba(56,189,248,0.22)' : 'rgba(56,189,248,0.12)'; ctx.fill();
-      ctx.strokeStyle = state === 'active' ? '#38bdf8' : n.color; ctx.lineWidth = state === 'active' ? 2.4 : 1.7; ctx.stroke();
+      ctx.fillStyle = state === 'active' ? acc(0.22) : acc(0.12); ctx.fill();
+      ctx.strokeStyle = state === 'active' ? th.accent : n.color; ctx.lineWidth = state === 'active' ? 2.4 : 1.7; ctx.stroke();
     } else if (state === 'grandchild') {
       ctx.beginPath(); ctx.arc(n.x, n.y, n.r * 0.84 + 5, 0, Math.PI * 2);
       ctx.fillStyle = 'rgba(148,163,184,0.08)'; ctx.fill();
-      ctx.strokeStyle = (pinnedId !== null && hoveredId === n.id) ? '#38bdf8' : n.color;
+      ctx.strokeStyle = (pinnedId !== null && hoveredId === n.id) ? th.accent : n.color;
       ctx.lineWidth = (pinnedId !== null && hoveredId === n.id) ? 1.8 : 1.2;
       if (pinnedId !== null && hoveredId === n.id) ctx.setLineDash([3, 3]);
       ctx.stroke(); ctx.setLineDash([]);
     } else if (pinnedId !== null && hoveredId === n.id) {
       ctx.globalAlpha = 0.85;
       ctx.beginPath(); ctx.arc(n.x, n.y, n.r + 6, 0, Math.PI * 2);
-      ctx.strokeStyle = '#38bdf8'; ctx.setLineDash([3, 3]); ctx.lineWidth = 1.6; ctx.stroke(); ctx.setLineDash([]);
+      ctx.strokeStyle = th.accent; ctx.setLineDash([3, 3]); ctx.lineWidth = 1.6; ctx.stroke(); ctx.setLineDash([]);
     }
 
     if (hoverCandidateId === n.id && hoveredId !== n.id && !dragNode && !isPanning && hoverStartTime > 0) {
@@ -897,12 +1270,12 @@ function draw(now) {
         ctx.globalAlpha = 0.85 * fade;
         ctx.beginPath();
         ctx.arc(n.x, n.y, n.r + 8, 0, Math.PI * 2);
-        ctx.strokeStyle = th.isLight ? 'rgba(2,132,199,0.22)' : 'rgba(56,189,248,0.20)';
+        ctx.strokeStyle = acc(th.isLight ? 0.22 : 0.20);
         ctx.lineWidth = 3;
         ctx.stroke();
         ctx.beginPath();
         ctx.arc(n.x, n.y, n.r + 8, -Math.PI / 2, -Math.PI / 2 + prog * Math.PI * 2);
-        ctx.strokeStyle = '#38bdf8';
+        ctx.strokeStyle = th.accent;
         ctx.lineWidth = 3.2;
         ctx.lineCap = 'round';
         ctx.stroke();
@@ -913,18 +1286,19 @@ function draw(now) {
     drawCiscoDevice(ctx, n, scaleMul, state === 'active' || n === dragNode);
     if (state !== 'dim') {
       const fs = state === 'active' ? 17 : (state === 'neighbor' ? 15 : (state === 'grandchild' ? 11.5 : 12.5));
-      ctx.font = (state === 'active' || state === 'neighbor' ? '700 ' : '500 ') + fs + 'px ui-sans-serif, system-ui, sans-serif';
+      ctx.font = (state === 'active' || state === 'neighbor' ? '700 ' : '500 ') + fs + 'px Archivo, ui-sans-serif, system-ui, sans-serif';
+      if ('fontStretch' in ctx) ctx.fontStretch = 'semi-condensed';
       ctx.textAlign = 'center'; ctx.textBaseline = 'top';
       const ly = n.y + (n.size * scaleMul) * 0.5 + 4;
       const tw = ctx.measureText(n.name).width;
       roundRect(ctx, n.x - tw/2 - 5, ly - 2, tw + 10, fs + 5, 5);
-      ctx.fillStyle = th.isLight ? 'rgba(255,255,255,0.92)' : 'rgba(15,23,42,0.90)'; ctx.fill();
+      ctx.fillStyle = th.isLight ? 'rgba(247,249,250,0.94)' : 'rgba(18,25,32,0.92)'; ctx.fill();
       if (state === 'active' || state === 'neighbor' || state === 'grandchild' || isFilterHit) {
-        ctx.strokeStyle = state === 'active' ? '#38bdf8' : th.border; ctx.lineWidth = 1; ctx.stroke();
+        ctx.strokeStyle = state === 'active' ? th.accent : th.border; ctx.lineWidth = 1; ctx.stroke();
       } else {
         ctx.strokeStyle = th.isLight ? 'rgba(148,163,184,0.35)' : 'rgba(51,65,85,0.55)'; ctx.lineWidth = 0.8; ctx.stroke();
       }
-      ctx.fillStyle = state === 'active' ? (th.isLight ? '#0369a1' : '#7dd3fc') : th.fg;
+      ctx.fillStyle = state === 'active' ? th.accent : th.fg;
       ctx.fillText(n.name, n.x, ly);
     }
     ctx.restore();
@@ -944,20 +1318,20 @@ function draw(now) {
     drawNodeItem(nodes[activeId], 'active');
 
     const dense = nodes[activeId].adj.length > 10;
-    ctx.save(); ctx.font = '700 12.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.save(); ctx.font = '600 12.5px "IBM Plex Mono", ui-monospace, Menlo, monospace';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     for (const e of nodes[activeId].adj) {
-      const l = e.link, na = nodes[l.a], nb = nodes[l.b], cp = linkControlPoint(l, na, nb);
-      if (Math.hypot(nb.x - na.x, nb.y - na.y) < 42) continue;
+      const l = e.link, na = nodes[l.a], nb = nodes[l.b], rt = linkRoute(l, na, nb);
+      if (routeLength(rt) < 42) continue;
       const pts = dense
         ? [{ t: 0.52, txt: `${e.localPort} ↔ ${e.remotePort}` }]
         : [{ t: l.a === activeId ? 0.24 : 0.76, txt: e.localPort }, { t: l.a === activeId ? 0.76 : 0.24, txt: e.remotePort }];
       for (const p of pts) {
-        const pt = cp.curved ? quadPoint(p.t, na.x, na.y, cp.cx, cp.cy, nb.x, nb.y) : { x: na.x + (nb.x - na.x)*p.t, y: na.y + (nb.y - na.y)*p.t };
+        const pt = routePoint(rt, p.t);
         const tw = ctx.measureText(p.txt).width;
         roundRect(ctx, pt.x - tw/2 - 6, pt.y - 9.5, tw + 12, 19, 5);
-        ctx.fillStyle = th.isLight ? 'rgba(255,255,255,0.94)' : 'rgba(15,23,42,0.94)'; ctx.fill();
-        ctx.strokeStyle = l.cable === 2 ? '#10b981' : (l.cable === 1 ? '#f59e0b' : '#38bdf8'); ctx.lineWidth = 0.9; ctx.stroke();
+        ctx.fillStyle = th.isLight ? 'rgba(247,249,250,0.96)' : 'rgba(18,25,32,0.95)'; ctx.fill();
+        ctx.strokeStyle = l.cable === 2 ? th.wifi : (l.cable === 1 ? th.cross : th.accent); ctx.lineWidth = 0.9; ctx.stroke();
         ctx.fillStyle = th.fg; ctx.fillText(p.txt, pt.x, pt.y + 0.5);
       }
     }
@@ -970,7 +1344,7 @@ function draw(now) {
 const focusPill = document.getElementById('focusPill'), focusPillIcon = document.getElementById('focusPillIcon'), focusPillName = document.getElementById('focusPillName');
 const inspEl = document.getElementById('inspector'), inspIcon = document.getElementById('inspIcon'),
   inspName = document.getElementById('inspName'), inspMeta = document.getElementById('inspMeta'),
-  inspPinBadge = document.getElementById('inspPinBadge'), inspIps = document.getElementById('inspIps'),
+  inspPinBadge = document.getElementById('inspPinBadge'), inspIps = document.getElementById('inspIps'), inspPlan = document.getElementById('inspPlan'),
   inspConnTitle = document.getElementById('inspConnTitle'), inspConns = document.getElementById('inspConns');
 
 let lastInspKey = '';
@@ -1025,13 +1399,44 @@ function updateInspector() {
   inspEl.classList.remove('hidden');
   inspIcon.src = SPRITE_URLS[n.kind] || SPRITE_URLS.pc;
   inspName.textContent = n.name;
-  inspMeta.textContent = `${n.model} · ${n.zone}` + (n.vlan ? ` · VLAN ${n.vlan}` : '');
+  inspMeta.textContent = [n.model, n.zone, n.vlan ? `VLAN ${n.vlan}` : '', tierOf[n.id] >= 0 ? (TIER_LABELS[tierOf[n.id]] || 'Endpoint') + ' tier' : ''].filter(Boolean).join(', ');
   inspPinBadge.classList.toggle('hidden', !isPinned);
   if (n.ips.length) {
     inspIps.classList.remove('hidden');
     inspIps.innerHTML = n.ips.map(ip => `<div>${escapeHtml(ip)}</div>`).join('') +
       (n.ipTotal > n.ips.length ? `<div class="muted">+${n.ipTotal - n.ips.length} more interfaces</div>` : '');
   } else inspIps.classList.add('hidden');
+  // planned IP addressing block
+  {
+    const planRows = [];
+    // VLAN subnet plan for this device's primary VLAN
+    if (n.vlan) {
+      const vInfo = NET_INFO.vlans.find(v => v.vid === n.vlan);
+      if (vInfo) {
+        const slash = vInfo.subnet.split('/')[1];
+        planRows.push(`<div class="insp-plan-title">Planned subnet — VLAN ${vInfo.vid} ${escapeHtml(vInfo.name)}</div>`);
+        planRows.push(`<div class="insp-plan-row"><span class="insp-plan-label">Network</span><span class="insp-plan-val">${escapeHtml(vInfo.subnet)}</span></div>`);
+        planRows.push(`<div class="insp-plan-row"><span class="insp-plan-label">Gateway</span><span class="insp-plan-val">${escapeHtml(vInfo.gw)}/${slash}</span></div>`);
+        const initial = Math.floor(vInfo.hosts / 2);
+        const expansion = vInfo.hosts - initial;
+        planRows.push(`<div class="insp-plan-row"><span class="insp-plan-label">Total usable hosts</span><span class="insp-plan-val">${vInfo.hosts}</span></div>`);
+        planRows.push(`<div class="insp-plan-row"><span class="insp-plan-label">Initial allocation (~½)</span><span class="insp-plan-val" style="color:var(--accent);font-weight:700">~${initial}</span></div>`);
+        planRows.push(`<div class="insp-plan-row"><span class="insp-plan-label">Expansion reserve (~½)</span><span class="insp-plan-val" style="color:var(--muted)">~${expansion}</span></div>`);
+        planRows.push(`<div class="insp-plan-row"><span class="insp-plan-label">DHCP</span><span class="insp-plan-val">${vInfo.dhcp ? 'Yes' : 'No'}</span></div>`);
+        if (vInfo.svis && vInfo.svis.length) planRows.push(`<div class="insp-plan-row"><span class="insp-plan-label">SVIs</span><span class="insp-plan-val">${vInfo.svis.map(escapeHtml).join(', ')}</span></div>`);
+      }
+    }
+    // routed port IPs from the IP table for this device
+    const portIps = NET_INFO.ips.filter(r => r.dev === n.name);
+    if (portIps.length) {
+      planRows.push(`<div class="insp-plan-title" style="margin-top:${planRows.length ? 8 : 0}px">Planned port IPs</div>`);
+      portIps.forEach(r => planRows.push(`<div class="insp-plan-row"><span class="insp-plan-label">${escapeHtml(r.port)}</span><span class="insp-plan-val">${escapeHtml(r.ip)}</span></div>`));
+    }
+    if (planRows.length) {
+      inspPlan.classList.remove('hidden');
+      inspPlan.innerHTML = planRows.join('');
+    } else inspPlan.classList.add('hidden');
+  }
   inspConnTitle.textContent = `Connected to (${n.adj.length})`;
   if (!n.adj.length) {
     inspConns.innerHTML = `<div style="padding:12px" class="muted">No active links on canvas</div>`;
@@ -1068,6 +1473,7 @@ function gatherNeighbors(center) {
   releaseGathered();
   center.targetX = center.homeX; center.targetY = center.homeY;
   if (distSq(center.x, center.y, center.homeX, center.homeY) > 0.5) center.springing = true;
+  if (focusStyle === 'tree') { gatherTree(center); return; }
 
   const seen1 = new Set(), peers = [];
   for (const e of center.adj) {
@@ -1220,7 +1626,7 @@ function computeFocusCam(center) {
   }
   const halfW = Math.max(center.homeX - minX, maxX - center.homeX);
   const halfH = Math.max(center.homeY - minY, maxY - center.homeY);
-  const padTop = 64, padBot = 94, padLeft = 32;
+  const padTop = 64, padBot = dockHeight() + 24, padLeft = 32;
   const inspReserve = viewW >= 1020 ? 304 : 32;
   const availW = Math.max(260, viewW - padLeft - inspReserve);
   const availH = Math.max(240, viewH - padTop - padBot);
@@ -1536,8 +1942,17 @@ window.addEventListener('keydown', ev => {
   if (document.activeElement && document.activeElement.tagName === 'INPUT') { if (ev.key === 'Escape') { searchInput.blur(); searchDrop.classList.add('hidden'); } return; }
   if (ev.key === 'Escape') { clearHoverDwell(true); activeFilterKinds = null; setVlanHighlight(null); setNavTab('canvas'); renderFilterBar(); unfocusDevice(true); }
   else if (ev.key === '0') fitToView(true);
+  else if (ev.key === 'h' || ev.key === 'H') setLayoutMode('tiers');
+  else if (ev.key === 'm' || ev.key === 'M') setLayoutMode('map');
   else if (ev.key === 'r' || ev.key === 'R') { for (const n of nodes) n.springing = true; if (pinnedId !== null) unfocusDevice(true); }
 });
+document.querySelectorAll('[data-layout]').forEach(b => b.addEventListener('click', () => setLayoutMode(b.dataset.layout)));
+document.querySelectorAll('[data-focus]').forEach(b => b.addEventListener('click', () => setFocusStyle(b.dataset.focus)));
+try {
+  const savedFocus = localStorage.getItem('sic_canvas_focus'); if (savedFocus) setFocusStyle(savedFocus);
+  setLayoutMode(localStorage.getItem('sic_canvas_layout') || 'map', false);
+} catch (_) { setLayoutMode('map', false); }
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { cachedTheme = computeThemeColors(); });
 window.addEventListener('resize', resize);
 resize();
 requestAnimationFrame(draw);
